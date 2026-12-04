@@ -635,12 +635,19 @@
     }
 
     .reticle-box {
-      width: 72%;
-      max-width: 320px;
-      height: 140px;
+      width: 82%;
+      max-width: 340px;
+      height: 76px;
       position: relative;
-      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.36);
       border-radius: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .reticle-box.qr-mode {
+      width: 58%;
+      max-width: 220px;
+      height: 185px;
     }
 
     .reticle-box::before,
@@ -649,8 +656,8 @@
     .reticle-corners::after {
       content: "";
       position: absolute;
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       border-color: #ffffff;
       border-style: solid;
     }
@@ -862,7 +869,7 @@
 
             <div class="field">
               <label for="oduModel">Model / Tipe ODU <span class="req">*</span></label>
-              <input id="oduModel" type="text" placeholder="Contoh: ZLT X17U / CPE Outdoor 5G" oninput="refreshProgress()" />
+              <input id="oduModel" type="text" placeholder="Contoh: ZTE MC7500 / ZLT X17U" oninput="refreshProgress()" />
             </div>
 
             <div class="field">
@@ -916,7 +923,7 @@
 
             <div class="field">
               <label for="iduModel">Model / Tipe Router <span class="req">*</span></label>
-              <input id="iduModel" type="text" placeholder="Contoh: ZLT W3000H PLUS / Wi-Fi 6" oninput="refreshProgress()" />
+              <input id="iduModel" type="text" placeholder="Contoh: ZTE T3000 / ZLT W3000H PLUS" oninput="refreshProgress()" />
             </div>
 
             <div class="field">
@@ -934,7 +941,7 @@
             </div>
 
             <div class="tip-box">
-              Dekatkan kamera ke barcode S/N, MAC, atau QR eSIM agar memenuhi lebar kotak bidik. Jika tidak auto-detect, klik <strong>Tutup Barcode</strong> untuk menyimpan foto label yang terlihat dan menutup kamera.
+              Arahkan kotak bidik ramping tepat ke 1 baris barcode <strong>S/N</strong> (barcode EAN &amp; Postel otomatis diabaikan). Jika belum terbaca otomatis, klik <strong>Tutup Barcode</strong> untuk menyimpan foto label yang terlihat.
             </div>
           </div>
         </div>
@@ -1085,7 +1092,7 @@
       <div class="scanner-stage">
         <video id="scanVideo" class="scanner-video" playsinline autoplay muted></video>
         <div class="reticle-overlay" aria-hidden="true">
-          <div class="reticle-box">
+          <div class="reticle-box" id="reticleBox">
             <span class="reticle-corners"></span>
           </div>
         </div>
@@ -1102,7 +1109,7 @@
       </div>
 
       <div class="scan-hint-line" id="scanDiagLine">
-        Dekatkan barcode S/N, MAC, atau QR eSIM ke kotak sudut putih. Jika tidak auto-detect, klik <strong>Tutup Barcode</strong> untuk menyimpan foto barcode yang terlihat dan menutup kamera.
+        Sejajarkan tepat 1 baris barcode S/N di dalam kotak ramping putih. Jika tidak auto-detect, klik <strong>Tutup Barcode</strong> untuk menyimpan foto barcode dan menutup kamera.
       </div>
     </div>
   </div>
@@ -1144,7 +1151,8 @@
     const snLabelPhotos = { oduSn: '', oduId: '', iduSn: '', esimCode: '' };
     let scanTarget = null;
     let fileQrHelper = null;
-    let nativeDetector = null;
+    let nativeLinearDetector = null;
+    let nativeQrDetector = null;
     let mediaStream = null;
     let scanTimer = null;
     let signed = false;
@@ -1255,17 +1263,49 @@
       toast(snapUrl ? 'Foto barcode disimpan & scanner ditutup.' : 'Scanner ditutup.');
     }
 
-    function getNativeDetector() {
-      if (nativeDetector) return nativeDetector;
-      if ('BarcodeDetector' in window) {
-        try {
-          nativeDetector = new window.BarcodeDetector({
-            formats: ['qr_code', 'code_128', 'code_39', 'code_93', 'ean_13', 'ean_8', 'upc_a', 'upc_e', 'data_matrix', 'itf', 'codabar']
-          });
-          return nativeDetector;
-        } catch (_) {}
+    function cleanScannedValue(raw) {
+      return String(raw || '')
+        .trim()
+        .replace(/^\((?:ODU|IDU)\)\s*/i, '')
+        .replace(/^(?:S\/?N|SERIAL(?:\s*NO)?|IMEI|MAC)\s*[:=-]\s*/i, '')
+        .trim();
+    }
+
+    function isIgnoredBarcode(rawValue, format, targetFieldId) {
+      const val = cleanScannedValue(rawValue);
+      if (!val) return true;
+      const fmt = String(format || '').toLowerCase();
+
+      if (targetFieldId !== 'esimCode') {
+        if (fmt.includes('ean') || fmt.includes('upc')) return true;
+        if (/^69\d{11}$/.test(val.replace(/\s+/g, ''))) return true;
+        if (/(?:DJID|POSTEL|PLG\s*ID)/i.test(val)) return true;
       }
-      return null;
+      return false;
+    }
+
+    function getNativeDetector(targetFieldId) {
+      if (!('BarcodeDetector' in window)) return null;
+      if (targetFieldId === 'esimCode') {
+        if (nativeQrDetector) return nativeQrDetector;
+        try {
+          nativeQrDetector = new window.BarcodeDetector({
+            formats: ['qr_code', 'data_matrix', 'code_128', 'code_39']
+          });
+          return nativeQrDetector;
+        } catch (_) {
+          return null;
+        }
+      }
+      if (nativeLinearDetector) return nativeLinearDetector;
+      try {
+        nativeLinearDetector = new window.BarcodeDetector({
+          formats: ['code_128', 'code_39', 'code_93', 'itf', 'codabar']
+        });
+        return nativeLinearDetector;
+      } catch (_) {
+        return null;
+      }
     }
 
     function getFileQrHelper() {
@@ -1277,66 +1317,109 @@
         host.style.display = 'none';
         document.body.appendChild(host);
       }
-      fileQrHelper = new Html5Qrcode('fileDecodeHost', { verbose: false });
+      const formats = window.Html5QrcodeSupportedFormats
+        ? [
+            window.Html5QrcodeSupportedFormats.CODE_128,
+            window.Html5QrcodeSupportedFormats.CODE_39,
+            window.Html5QrcodeSupportedFormats.CODE_93,
+            window.Html5QrcodeSupportedFormats.QR_CODE,
+            window.Html5QrcodeSupportedFormats.DATA_MATRIX,
+            window.Html5QrcodeSupportedFormats.ITF
+          ].filter((f) => typeof f !== 'undefined')
+        : undefined;
+      fileQrHelper = new Html5Qrcode('fileDecodeHost', {
+        verbose: false,
+        formatsToSupport: formats
+      });
       return fileQrHelper;
+    }
+
+    function buildEnhancedCanvas(img, sx, sy, sw, sh, minW, highContrast) {
+      const cv = document.createElement('canvas');
+      const targetW = Math.min(2000, Math.max(minW || 1200, Math.round(sw * 2)));
+      const scale = targetW / Math.max(1, sw);
+      cv.width = targetW;
+      cv.height = Math.max(1, Math.round(sh * scale));
+      const ctx = cv.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      if (highContrast) {
+        ctx.filter = 'grayscale(100%) contrast(155%)';
+      }
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+      return cv;
     }
 
     function makeCandidateCanvases(img, targetFieldId) {
       const w = img.width;
       const h = img.height;
-      const crops = [];
+      const rects = [];
 
       if (targetFieldId === 'esimCode') {
-        crops.push(
-          { sx: Math.round(w * 0.55), sy: Math.round(h * 0.25), sw: Math.round(w * 0.45), sh: Math.round(h * 0.45), minW: 1200 },
-          { sx: Math.round(w * 0.5), sy: Math.round(h * 0.2), sw: Math.round(w * 0.5), sh: Math.round(h * 0.5), minW: 1200 }
-        );
-      } else if (targetFieldId === 'iduSn') {
-        crops.push(
-          { sx: Math.round(w * 0.32), sy: Math.round(h * 0.25), sw: Math.round(w * 0.42), sh: Math.round(h * 0.35), minW: 1200 },
-          { sx: Math.round(w * 0.3), sy: Math.round(h * 0.2), sw: Math.round(w * 0.45), sh: Math.round(h * 0.5), minW: 1200 }
+        rects.push(
+          { sx: Math.round(w * 0.15), sy: Math.round(h * 0.25), sw: Math.round(w * 0.4), sh: Math.round(h * 0.45), minW: 1100 },
+          { sx: Math.round(w * 0.55), sy: Math.round(h * 0.22), sw: Math.round(w * 0.45), sh: Math.round(h * 0.45), minW: 1100 },
+          { sx: 0, sy: 0, sw: w, sh: h, minW: 1100 }
         );
       } else {
-        crops.push(
-          { sx: 0, sy: Math.round(h * 0.25), sw: Math.round(w * 0.42), sh: Math.round(h * 0.35), minW: 1200 },
-          { sx: 0, sy: Math.round(h * 0.2), sw: Math.round(w * 0.5), sh: Math.round(h * 0.5), minW: 1200 }
+        rects.push(
+          { sx: Math.round(w * 0.34), sy: Math.round(h * 0.26), sw: Math.round(w * 0.42), sh: Math.round(h * 0.34), minW: 1400 },
+          { sx: Math.round(w * 0.15), sy: Math.round(h * 0.24), sw: Math.round(w * 0.42), sh: Math.round(h * 0.36), minW: 1400 },
+          { sx: 0, sy: Math.round(h * 0.22), sw: Math.round(w * 0.5), sh: Math.round(h * 0.42), minW: 1400 },
+          { sx: Math.round(w * 0.12), sy: Math.round(h * 0.22), sw: Math.round(w * 0.76), sh: Math.round(h * 0.48), minW: 1500 },
+          { sx: 0, sy: 0, sw: w, sh: h, minW: 1300 }
         );
       }
 
-      crops.push(
-        { sx: 0, sy: 0, sw: w, sh: h, minW: 1100 },
-        { sx: Math.round(w * 0.15), sy: Math.round(h * 0.2), sw: Math.round(w * 0.7), sh: Math.round(h * 0.55), minW: 1300 },
-        { sx: 0, sy: Math.round(h * 0.28), sw: w, sh: Math.round(h * 0.24), minW: 1500 }
-      );
+      const list = [];
+      for (const r of rects) {
+        const sx = Math.max(0, Math.min(w - 1, r.sx));
+        const sy = Math.max(0, Math.min(h - 1, r.sy));
+        const sw = Math.max(10, Math.min(w - sx, r.sw));
+        const sh = Math.max(10, Math.min(h - sy, r.sh));
+        list.push(buildEnhancedCanvas(img, sx, sy, sw, sh, r.minW, false));
+        list.push(buildEnhancedCanvas(img, sx, sy, sw, sh, r.minW, true));
+      }
+      return list;
+    }
 
-      return crops.map((c) => {
-        const sx = Math.max(0, Math.min(w - 1, c.sx));
-        const sy = Math.max(0, Math.min(h - 1, c.sy));
-        const sw = Math.max(10, Math.min(w - sx, c.sw));
-        const sh = Math.max(10, Math.min(h - sy, c.sh));
-        const cv = document.createElement('canvas');
-        const targetW = Math.min(1800, Math.max(c.minW || 1100, Math.round(sw * 1.8)));
-        const scale = targetW / sw;
-        cv.width = targetW;
-        cv.height = Math.max(1, Math.round(sh * scale));
-        const ctx = cv.getContext('2d');
-        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
-        return cv;
-      });
+    function pickBestLinearHit(hits, targetFieldId) {
+      const valid = (hits || [])
+        .filter((h) => h && h.rawValue && !isIgnoredBarcode(h.rawValue, h.format, targetFieldId))
+        .map((h) => ({
+          val: cleanScannedValue(h.rawValue),
+          top: h.boundingBox ? h.boundingBox.top : 0
+        }));
+
+      if (!valid.length) return '';
+
+      const dedup = [];
+      for (const item of valid) {
+        if (!dedup.some((d) => d.val === item.val)) dedup.push(item);
+      }
+      dedup.sort((a, b) => a.top - b.top);
+
+      if (targetFieldId === 'oduId') {
+        const imeiOrMac = dedup.find((d) => /^\d{15}$/.test(d.val) || /^[0-9A-F]{12}$/i.test(d.val));
+        return (imeiOrMac || dedup[0]).val;
+      }
+
+      if (dedup.length >= 2) {
+        return dedup[1].val;
+      }
+      return dedup[0].val;
     }
 
     async function decodeFromImageElement(img, targetFieldId) {
-      const detector = getNativeDetector();
+      const detector = getNativeDetector(targetFieldId);
       const canvases = makeCandidateCanvases(img, targetFieldId);
 
       if (detector) {
         for (const cv of canvases) {
           try {
             const hits = await detector.detect(cv);
-            if (hits && hits.length) {
-              const found = hits.find((hit) => hit && hit.rawValue && hit.rawValue.trim());
-              if (found) return found.rawValue.trim();
-            }
+            const chosen = pickBestLinearHit(hits, targetFieldId);
+            if (chosen) return chosen;
           } catch (_) {}
         }
       }
@@ -1348,7 +1431,9 @@
           if (!blob) continue;
           const file = new File([blob], 'scan_crop.jpg', { type: 'image/jpeg' });
           const text = await helper.scanFile(file, true);
-          if (text && text.trim()) return text.trim();
+          if (text && !isIgnoredBarcode(text, '', targetFieldId)) {
+            return cleanScannedValue(text);
+          }
         } catch (_) {}
       }
       throw new Error('Not decoded');
@@ -1490,13 +1575,15 @@
 
     function handleDecodedValue(raw, capturedSnapUrl) {
       if (scanLocked) return;
+      const target = scanTarget;
+      if (isIgnoredBarcode(raw, '', target)) return;
+
       scanLocked = true;
-      const val = String(raw || '').trim();
+      const val = cleanScannedValue(raw);
       if (!val) {
         scanLocked = false;
         return;
       }
-      const target = scanTarget;
       const snapUrl = capturedSnapUrl || snapshotVideoDataUrl();
       if (target && snapUrl) {
         setSnLabelPhoto(target, snapUrl, `Foto barcode tersimpan (${val})`);
@@ -1529,7 +1616,8 @@
     function startLiveDecodeLoop(sessionId) {
       if (scanTimer) clearInterval(scanTimer);
       const vid = document.getElementById('scanVideo');
-      const detector = getNativeDetector();
+      const target = scanTarget;
+      const detector = getNativeDetector(target);
       const helper = getFileQrHelper();
       const fullCanvas = document.createElement('canvas');
       const fullCtx = fullCanvas.getContext('2d');
@@ -1550,34 +1638,34 @@
           fullCanvas.height = Math.max(1, Math.round(vh * (fullCanvas.width / vw)));
           fullCtx.drawImage(vid, 0, 0, fullCanvas.width, fullCanvas.height);
 
-          const roiW = Math.round(vw * 0.72);
-          const roiH = Math.round(vh * 0.36);
+          const isQr = target === 'esimCode';
+          const roiW = Math.round(vw * (isQr ? 0.56 : 0.8));
+          const roiH = Math.round(vh * (isQr ? 0.48 : 0.2));
           const roiX = Math.round((vw - roiW) / 2);
           const roiY = Math.round((vh - roiH) / 2);
-          roiCanvas.width = Math.min(1400, Math.max(900, Math.round(roiW * 1.4)));
+          roiCanvas.width = Math.min(1500, Math.max(1000, Math.round(roiW * 1.6)));
           roiCanvas.height = Math.max(1, Math.round(roiH * (roiCanvas.width / Math.max(1, roiW))));
+          roiCtx.filter = 'grayscale(100%) contrast(140%)';
           roiCtx.drawImage(vid, roiX, roiY, roiW, roiH, 0, 0, roiCanvas.width, roiCanvas.height);
+          roiCtx.filter = 'none';
 
           if (detector) {
-            for (const srcCanvas of [roiCanvas, fullCanvas]) {
-              const hits = await detector.detect(srcCanvas);
-              if (hits && hits.length) {
-                const found = hits.find((hit) => hit && hit.rawValue && hit.rawValue.trim());
-                if (found) {
-                  handleDecodedValue(found.rawValue.trim(), fullCanvas.toDataURL('image/jpeg', 0.85));
-                  return;
-                }
+            const hits = await detector.detect(roiCanvas);
+            if (hits && hits.length) {
+              const found = hits.find((hit) => hit && hit.rawValue && !isIgnoredBarcode(hit.rawValue, hit.format, target));
+              if (found) {
+                handleDecodedValue(found.rawValue, fullCanvas.toDataURL('image/jpeg', 0.85));
+                return;
               }
             }
           }
 
-          for (const srcCanvas of [roiCanvas, fullCanvas]) {
-            const blob = await new Promise((res) => srcCanvas.toBlob(res, 'image/jpeg', 0.88));
-            if (!blob || sessionId !== scanSession || scanLocked) continue;
-            const file = new File([blob], 'live_frame.jpg', { type: 'image/jpeg' });
+          const blob = await new Promise((res) => roiCanvas.toBlob(res, 'image/jpeg', 0.9));
+          if (blob && sessionId === scanSession && !scanLocked) {
+            const file = new File([blob], 'live_strip.jpg', { type: 'image/jpeg' });
             const text = await helper.scanFile(file, false);
-            if (text && text.trim()) {
-              handleDecodedValue(text.trim(), fullCanvas.toDataURL('image/jpeg', 0.85));
+            if (text && !isIgnoredBarcode(text, '', target)) {
+              handleDecodedValue(text, fullCanvas.toDataURL('image/jpeg', 0.85));
               return;
             }
           }
@@ -1585,7 +1673,7 @@
         } finally {
           busy = false;
         }
-      }, 450);
+      }, 400);
     }
 
     async function attachVideoStream(constraints, sessionId) {
@@ -1674,6 +1762,12 @@
         esimCode: 'Scan Barcode / Kode eSIM'
       };
       document.getElementById('scanTitle').textContent = titleMap[target] || 'Scan Barcode';
+
+      const reticle = document.getElementById('reticleBox');
+      if (reticle) {
+        reticle.classList.toggle('qr-mode', target === 'esimCode');
+      }
+
       document.getElementById('scanModal').classList.add('open');
 
       const statusEl = document.getElementById('scanStatusText');
@@ -1732,7 +1826,9 @@
         const activeId = track && track.getSettings ? track.getSettings().deviceId : '';
         await populateCameraList(activeId);
         statusEl.textContent = 'Kamera aktif — arahkan ke barcode';
-        diagEl.textContent = 'Dekatkan barcode S/N, MAC, atau QR eSIM ke kotak sudut putih. Jika tidak auto-detect, klik Tutup Barcode untuk menyimpan foto barcode yang terlihat dan menutup kamera.';
+        diagEl.textContent = target === 'esimCode'
+          ? 'Sejajarkan QR eSIM di dalam kotak putih.'
+          : 'Sejajarkan tepat 1 baris barcode S/N di dalam kotak ramping putih (EAN & Postel otomatis diabaikan). Klik Tutup Barcode jika ingin simpan foto & tutup.';
       } else if (sessionId === scanSession) {
         statusEl.textContent = 'Kamera tidak tersedia — klik Unggah Foto Barcode';
         diagEl.textContent = `Info: ${lastErr || 'Izin kamera tidak muncul/ditolak'} (${proto}). Cek izin situs di browser HP atau gunakan Unggah Foto Barcode.`;
@@ -2107,12 +2203,12 @@
       document.getElementById('address').value = 'Jl. Kopo Permai II Blok A12, Bandung';
       document.getElementById('lat').value = '-6.958310';
       document.getElementById('lng').value = '107.574190';
-      document.getElementById('oduModel').value = 'ZLT X17U';
-      document.getElementById('oduSn').value = 'X17USLR20B27';
-      document.getElementById('oduId').value = '860480089157740';
-      document.getElementById('esimCode').value = '08176633613 / 8962115356837714055';
-      document.getElementById('iduModel').value = 'ZLT W3000H PLUS';
-      document.getElementById('iduSn').value = 'W3000HPLUSSLR06F70';
+      document.getElementById('oduModel').value = 'ZTE MC7500';
+      document.getElementById('oduSn').value = '324462239527';
+      document.getElementById('oduId').value = '861622070955306';
+      document.getElementById('esimCode').value = '628176083350 / 8962112181026637229';
+      document.getElementById('iduModel').value = 'ZTE T3000';
+      document.getElementById('iduSn').value = '324762191024';
       document.getElementById('rsrp').value = '-80 dBm';
       document.getElementById('sinr').value = '19.0 dB';
       document.getElementById('dl').value = '162 Mbps';
@@ -2141,8 +2237,8 @@
         p.src = '';
         p.style.display = 'none';
         if (k === 'oduSn') inf.textContent = 'Belum ada foto label ODU';
-        else if (k === 'oduId') inf.textContent = 'Belum ada foto IMEI / MAC';
         else if (k === 'iduSn') inf.textContent = 'Belum ada foto label Router';
+        else if (k === 'oduId') inf.textContent = 'Belum ada foto IMEI / MAC';
         else inf.textContent = 'Belum ada foto label eSIM';
       });
       document.getElementById('photoCount').textContent = '0 / 4 Foto';
