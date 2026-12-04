@@ -925,7 +925,7 @@
             </div>
 
             <div class="tip-box">
-              Arahkan barcode atau QR ke area bingkai tengah saat kamera aktif (mendukung kamera HP maupun webcam PC). Bila kamera tidak diizinkan atau barcode terlalu kecil, pakai tombol <strong>Unggah Foto Barcode</strong>.
+              Arahkan barcode atau QR ke area bingkai tengah saat kamera aktif. Jika tidak auto-detect, klik <strong>Tutup Barcode</strong> untuk menyimpan foto barcode yang terlihat dan tutup kamera, atau gunakan <strong>Unggah Foto Barcode</strong>.
             </div>
           </div>
         </div>
@@ -1084,6 +1084,7 @@
 
       <div class="scanner-toolbar">
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sky" onclick="captureAndCloseBarcode()">Tutup Barcode</button>
           <input type="file" id="scanFile" accept="image/*" style="display:none;" onchange="scanFileImg(this)" />
           <button type="button" class="btn btn-ghost" onclick="document.getElementById('scanFile').click()">Unggah Foto Barcode</button>
           <select id="cameraSelect" class="cam-select" onchange="switchCamera(this.value)" style="display:none;" aria-label="Pilih Kamera"></select>
@@ -1092,7 +1093,7 @@
       </div>
 
       <div class="scan-hint-line" id="scanDiagLine">
-        Sejajarkan barcode / QR di dalam kotak sudut putih. Di PC/Laptop bisa pilih kamera atau unggah foto label bila tidak terbaca kamera.
+        Sejajarkan barcode / QR di dalam kotak sudut putih. Jika tidak auto-detect, klik <strong>Tutup Barcode</strong> untuk menyimpan foto barcode yang terlihat dan menutup kamera.
       </div>
     </div>
   </div>
@@ -1202,6 +1203,47 @@
         () => toast('Gagal ambil GPS. Cek izin lokasi atau isi manual.'),
         { enableHighAccuracy: true, timeout: 10000 }
       );
+    }
+
+    function setSnLabelPhoto(targetId, dataUrl, captionText) {
+      if (!targetId || !dataUrl) return;
+      snLabelPhotos[targetId] = dataUrl;
+      const prev = document.getElementById(`snPrev_${targetId}`);
+      const info = document.getElementById(`snInfo_${targetId}`);
+      if (prev) {
+        prev.src = dataUrl;
+        prev.style.display = 'block';
+      }
+      if (info && captionText) {
+        info.textContent = captionText;
+      }
+    }
+
+    function snapshotVideoDataUrl() {
+      const vid = document.getElementById('scanVideo');
+      if (!vid || vid.readyState < 2 || !vid.videoWidth || !vid.videoHeight) return '';
+      const maxW = 1024;
+      const scale = vid.videoWidth > maxW ? maxW / vid.videoWidth : 1;
+      const cv = document.createElement('canvas');
+      cv.width = Math.max(1, Math.round(vid.videoWidth * scale));
+      cv.height = Math.max(1, Math.round(vid.videoHeight * scale));
+      const ctx = cv.getContext('2d');
+      ctx.drawImage(vid, 0, 0, cv.width, cv.height);
+      return cv.toDataURL('image/jpeg', 0.82);
+    }
+
+    function captureAndCloseBarcode() {
+      if (!scanTarget) return closeScan();
+      const target = scanTarget;
+      const snapUrl = snapshotVideoDataUrl();
+      if (snapUrl) {
+        setSnLabelPhoto(target, snapUrl, 'Foto barcode tersimpan (belum auto-detect, silakan ketik manual)');
+      }
+      scanLocked = true;
+      closeScan();
+      const el = document.getElementById(target);
+      if (el) el.focus();
+      toast(snapUrl ? 'Foto barcode disimpan & scanner ditutup.' : 'Scanner ditutup.');
     }
 
     function getNativeDetector() {
@@ -1414,7 +1456,7 @@
       return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
     }
 
-    function handleDecodedValue(raw) {
+    function handleDecodedValue(raw, capturedSnapUrl) {
       if (scanLocked) return;
       scanLocked = true;
       const val = String(raw || '').trim();
@@ -1422,8 +1464,15 @@
         scanLocked = false;
         return;
       }
-      document.getElementById(scanTarget).value = val;
-      refreshProgress();
+      const target = scanTarget;
+      const snapUrl = capturedSnapUrl || snapshotVideoDataUrl();
+      if (target && snapUrl) {
+        setSnLabelPhoto(target, snapUrl, `Foto barcode tersimpan (${val})`);
+      }
+      if (target) {
+        document.getElementById(target).value = val;
+        refreshProgress();
+      }
       toast(`Terbaca: ${val}`);
       closeScan();
     }
@@ -1463,7 +1512,7 @@
           if (detector) {
             const hits = await detector.detect(vid);
             if (hits && hits.length && hits[0].rawValue && hits[0].rawValue.trim()) {
-              handleDecodedValue(hits[0].rawValue.trim());
+              handleDecodedValue(hits[0].rawValue.trim(), snapshotVideoDataUrl());
               return;
             }
           }
@@ -1478,7 +1527,7 @@
             const file = new File([blob], 'live_frame.jpg', { type: 'image/jpeg' });
             const text = await helper.scanFile(file, false);
             if (text && text.trim()) {
-              handleDecodedValue(text.trim());
+              handleDecodedValue(text.trim(), snapCanvas.toDataURL('image/jpeg', 0.82));
             }
           }
         } catch (_) {
@@ -1630,7 +1679,7 @@
         const activeId = track && track.getSettings ? track.getSettings().deviceId : '';
         await populateCameraList(activeId);
         statusEl.textContent = 'Kamera aktif — arahkan ke barcode';
-        diagEl.textContent = 'Sejajarkan barcode / QR di dalam kotak sudut putih.';
+        diagEl.textContent = 'Sejajarkan barcode / QR di dalam kotak sudut putih. Jika tidak auto-detect, klik Tutup Barcode untuk menyimpan foto barcode yang terlihat dan menutup kamera.';
       } else if (sessionId === scanSession) {
         statusEl.textContent = 'Kamera tidak tersedia — klik Unggah Foto Barcode';
         diagEl.textContent = `Info: ${lastErr || 'Izin kamera tidak muncul/ditolak'} (${proto}). Cek izin situs di browser HP atau gunakan Unggah Foto Barcode.`;
@@ -1640,19 +1689,24 @@
     function scanFileImg(input) {
       const f = input.files && input.files[0];
       if (!f) return;
+      const target = scanTarget;
       document.getElementById('scanStatusText').textContent = 'Membaca gambar barcode...';
       const reader = new FileReader();
       reader.onload = (e) => {
+        const dataUrl = e.target.result;
+        if (target) {
+          setSnLabelPhoto(target, dataUrl, `Foto barcode tersimpan: ${f.name}`);
+        }
         const img = new Image();
         img.onload = () => {
           decodeFromImageElement(img)
-            .then((txt) => handleDecodedValue(txt))
+            .then((txt) => handleDecodedValue(txt, dataUrl))
             .catch(() => {
               document.getElementById('scanStatusText').textContent = 'Barcode tidak terbaca pada foto';
               toast('Barcode tidak terbaca pada gambar.');
             });
         };
-        img.src = e.target.result;
+        img.src = dataUrl;
       };
       reader.readAsDataURL(f);
       input.value = '';
