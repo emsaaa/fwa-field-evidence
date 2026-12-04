@@ -881,7 +881,16 @@
 
             <div class="field">
               <label for="oduId">IMEI / MAC Address <span class="opt">(Opsional)</span></label>
-              <input id="oduId" type="text" placeholder="IMEI atau MAC perangkat" />
+              <div class="input-row">
+                <input id="oduId" type="text" placeholder="Scan, foto, atau ketik IMEI / MAC" />
+                <button type="button" class="btn btn-primary btn-rect" onclick="openScan('oduId')">Scan</button>
+                <button type="button" class="btn btn-ghost btn-rect" onclick="document.getElementById('snFile_oduId').click()">Foto</button>
+                <input id="snFile_oduId" type="file" accept="image/*" capture="environment" style="display:none;" onchange="pickSnPhoto('oduId', this)" />
+              </div>
+              <div class="sn-meta">
+                <img id="snPrev_oduId" class="sn-thumb" alt="Foto IMEI / MAC" />
+                <span id="snInfo_oduId" class="sn-caption">Belum ada foto IMEI / MAC</span>
+              </div>
             </div>
 
             <div class="field">
@@ -925,7 +934,7 @@
             </div>
 
             <div class="tip-box">
-              Arahkan barcode atau QR ke area bingkai tengah saat kamera aktif. Jika tidak auto-detect, klik <strong>Tutup Barcode</strong> untuk menyimpan foto barcode yang terlihat dan tutup kamera, atau gunakan <strong>Unggah Foto Barcode</strong>.
+              Dekatkan kamera ke barcode S/N, MAC, atau QR eSIM agar memenuhi lebar kotak bidik. Jika tidak auto-detect, klik <strong>Tutup Barcode</strong> untuk menyimpan foto label yang terlihat dan menutup kamera.
             </div>
           </div>
         </div>
@@ -1093,7 +1102,7 @@
       </div>
 
       <div class="scan-hint-line" id="scanDiagLine">
-        Sejajarkan barcode / QR di dalam kotak sudut putih. Jika tidak auto-detect, klik <strong>Tutup Barcode</strong> untuk menyimpan foto barcode yang terlihat dan menutup kamera.
+        Dekatkan barcode S/N, MAC, atau QR eSIM ke kotak sudut putih. Jika tidak auto-detect, klik <strong>Tutup Barcode</strong> untuk menyimpan foto barcode yang terlihat dan menutup kamera.
       </div>
     </div>
   </div>
@@ -1132,7 +1141,7 @@
     const KEY_TECH = 'fwa_modern_tech_v1';
 
     const photoMap = { 1: '', 2: '', 3: '', 4: '' };
-    const snLabelPhotos = { oduSn: '', iduSn: '', esimCode: '' };
+    const snLabelPhotos = { oduSn: '', oduId: '', iduSn: '', esimCode: '' };
     let scanTarget = null;
     let fileQrHelper = null;
     let nativeDetector = null;
@@ -1222,14 +1231,14 @@
     function snapshotVideoDataUrl() {
       const vid = document.getElementById('scanVideo');
       if (!vid || vid.readyState < 2 || !vid.videoWidth || !vid.videoHeight) return '';
-      const maxW = 1024;
+      const maxW = 1280;
       const scale = vid.videoWidth > maxW ? maxW / vid.videoWidth : 1;
       const cv = document.createElement('canvas');
       cv.width = Math.max(1, Math.round(vid.videoWidth * scale));
       cv.height = Math.max(1, Math.round(vid.videoHeight * scale));
       const ctx = cv.getContext('2d');
       ctx.drawImage(vid, 0, 0, cv.width, cv.height);
-      return cv.toDataURL('image/jpeg', 0.82);
+      return cv.toDataURL('image/jpeg', 0.85);
     }
 
     function captureAndCloseBarcode() {
@@ -1251,7 +1260,7 @@
       if ('BarcodeDetector' in window) {
         try {
           nativeDetector = new window.BarcodeDetector({
-            formats: ['qr_code', 'code_128', 'code_39', 'code_93', 'ean_13', 'ean_8', 'upc_a', 'upc_e', 'data_matrix', 'itf']
+            formats: ['qr_code', 'code_128', 'code_39', 'code_93', 'ean_13', 'ean_8', 'upc_a', 'upc_e', 'data_matrix', 'itf', 'codabar']
           });
           return nativeDetector;
         } catch (_) {}
@@ -1272,47 +1281,70 @@
       return fileQrHelper;
     }
 
-    function makeCandidateCanvases(img) {
+    function makeCandidateCanvases(img, targetFieldId) {
       const w = img.width;
       const h = img.height;
-      const crops = [
-        { sx: 0, sy: 0, sw: w, sh: h },
-        { sx: 0, sy: Math.round(h * 0.2), sw: Math.round(w * 0.6), sh: Math.round(h * 0.6) },
-        { sx: Math.round(w * 0.2), sy: Math.round(h * 0.2), sw: Math.round(w * 0.6), sh: Math.round(h * 0.6) },
-        { sx: Math.round(w * 0.4), sy: Math.round(h * 0.2), sw: Math.round(w * 0.6), sh: Math.round(h * 0.6) }
-      ];
+      const crops = [];
+
+      if (targetFieldId === 'esimCode') {
+        crops.push(
+          { sx: Math.round(w * 0.55), sy: Math.round(h * 0.25), sw: Math.round(w * 0.45), sh: Math.round(h * 0.45), minW: 1200 },
+          { sx: Math.round(w * 0.5), sy: Math.round(h * 0.2), sw: Math.round(w * 0.5), sh: Math.round(h * 0.5), minW: 1200 }
+        );
+      } else if (targetFieldId === 'iduSn') {
+        crops.push(
+          { sx: Math.round(w * 0.32), sy: Math.round(h * 0.25), sw: Math.round(w * 0.42), sh: Math.round(h * 0.35), minW: 1200 },
+          { sx: Math.round(w * 0.3), sy: Math.round(h * 0.2), sw: Math.round(w * 0.45), sh: Math.round(h * 0.5), minW: 1200 }
+        );
+      } else {
+        crops.push(
+          { sx: 0, sy: Math.round(h * 0.25), sw: Math.round(w * 0.42), sh: Math.round(h * 0.35), minW: 1200 },
+          { sx: 0, sy: Math.round(h * 0.2), sw: Math.round(w * 0.5), sh: Math.round(h * 0.5), minW: 1200 }
+        );
+      }
+
+      crops.push(
+        { sx: 0, sy: 0, sw: w, sh: h, minW: 1100 },
+        { sx: Math.round(w * 0.15), sy: Math.round(h * 0.2), sw: Math.round(w * 0.7), sh: Math.round(h * 0.55), minW: 1300 },
+        { sx: 0, sy: Math.round(h * 0.28), sw: w, sh: Math.round(h * 0.24), minW: 1500 }
+      );
 
       return crops.map((c) => {
+        const sx = Math.max(0, Math.min(w - 1, c.sx));
+        const sy = Math.max(0, Math.min(h - 1, c.sy));
+        const sw = Math.max(10, Math.min(w - sx, c.sw));
+        const sh = Math.max(10, Math.min(h - sy, c.sh));
         const cv = document.createElement('canvas');
-        const targetW = Math.min(1600, Math.max(900, Math.round(c.sw * 1.5)));
-        const scale = targetW / Math.max(1, c.sw);
+        const targetW = Math.min(1800, Math.max(c.minW || 1100, Math.round(sw * 1.8)));
+        const scale = targetW / sw;
         cv.width = targetW;
-        cv.height = Math.max(1, Math.round(c.sh * scale));
+        cv.height = Math.max(1, Math.round(sh * scale));
         const ctx = cv.getContext('2d');
-        ctx.drawImage(img, c.sx, c.sy, c.sw, c.sh, 0, 0, cv.width, cv.height);
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
         return cv;
       });
     }
 
-    async function decodeFromImageElement(img) {
+    async function decodeFromImageElement(img, targetFieldId) {
       const detector = getNativeDetector();
+      const canvases = makeCandidateCanvases(img, targetFieldId);
+
       if (detector) {
-        try {
-          const canvases = makeCandidateCanvases(img);
-          for (const cv of canvases) {
+        for (const cv of canvases) {
+          try {
             const hits = await detector.detect(cv);
-            if (hits && hits.length && hits[0].rawValue && hits[0].rawValue.trim()) {
-              return hits[0].rawValue.trim();
+            if (hits && hits.length) {
+              const found = hits.find((hit) => hit && hit.rawValue && hit.rawValue.trim());
+              if (found) return found.rawValue.trim();
             }
-          }
-        } catch (_) {}
+          } catch (_) {}
+        }
       }
 
       const helper = getFileQrHelper();
-      const canvases = makeCandidateCanvases(img);
       for (const cv of canvases) {
         try {
-          const blob = await new Promise((res) => cv.toBlob(res, 'image/jpeg', 0.92));
+          const blob = await new Promise((res) => cv.toBlob(res, 'image/jpeg', 0.94));
           if (!blob) continue;
           const file = new File([blob], 'scan_crop.jpg', { type: 'image/jpeg' });
           const text = await helper.scanFile(file, true);
@@ -1338,7 +1370,7 @@
         snLabelPhotos[targetId] = e.target.result;
         const img = new Image();
         img.onload = () => {
-          decodeFromImageElement(img)
+          decodeFromImageElement(img, targetId)
             .then((decodedText) => {
               document.getElementById(targetId).value = decodedText;
               refreshProgress();
@@ -1499,8 +1531,10 @@
       const vid = document.getElementById('scanVideo');
       const detector = getNativeDetector();
       const helper = getFileQrHelper();
-      const snapCanvas = document.createElement('canvas');
-      const snapCtx = snapCanvas.getContext('2d');
+      const fullCanvas = document.createElement('canvas');
+      const fullCtx = fullCanvas.getContext('2d');
+      const roiCanvas = document.createElement('canvas');
+      const roiCtx = roiCanvas.getContext('2d');
       let busy = false;
 
       scanTimer = setInterval(async () => {
@@ -1509,25 +1543,42 @@
         busy = true;
 
         try {
+          const vw = vid.videoWidth;
+          const vh = vid.videoHeight;
+
+          fullCanvas.width = Math.min(1280, vw);
+          fullCanvas.height = Math.max(1, Math.round(vh * (fullCanvas.width / vw)));
+          fullCtx.drawImage(vid, 0, 0, fullCanvas.width, fullCanvas.height);
+
+          const roiW = Math.round(vw * 0.72);
+          const roiH = Math.round(vh * 0.36);
+          const roiX = Math.round((vw - roiW) / 2);
+          const roiY = Math.round((vh - roiH) / 2);
+          roiCanvas.width = Math.min(1400, Math.max(900, Math.round(roiW * 1.4)));
+          roiCanvas.height = Math.max(1, Math.round(roiH * (roiCanvas.width / Math.max(1, roiW))));
+          roiCtx.drawImage(vid, roiX, roiY, roiW, roiH, 0, 0, roiCanvas.width, roiCanvas.height);
+
           if (detector) {
-            const hits = await detector.detect(vid);
-            if (hits && hits.length && hits[0].rawValue && hits[0].rawValue.trim()) {
-              handleDecodedValue(hits[0].rawValue.trim(), snapshotVideoDataUrl());
-              return;
+            for (const srcCanvas of [roiCanvas, fullCanvas]) {
+              const hits = await detector.detect(srcCanvas);
+              if (hits && hits.length) {
+                const found = hits.find((hit) => hit && hit.rawValue && hit.rawValue.trim());
+                if (found) {
+                  handleDecodedValue(found.rawValue.trim(), fullCanvas.toDataURL('image/jpeg', 0.85));
+                  return;
+                }
+              }
             }
           }
 
-          snapCanvas.width = Math.min(960, vid.videoWidth);
-          const ratio = snapCanvas.width / vid.videoWidth;
-          snapCanvas.height = Math.round(vid.videoHeight * ratio);
-          snapCtx.drawImage(vid, 0, 0, snapCanvas.width, snapCanvas.height);
-
-          const blob = await new Promise((res) => snapCanvas.toBlob(res, 'image/jpeg', 0.85));
-          if (blob && sessionId === scanSession && !scanLocked) {
+          for (const srcCanvas of [roiCanvas, fullCanvas]) {
+            const blob = await new Promise((res) => srcCanvas.toBlob(res, 'image/jpeg', 0.88));
+            if (!blob || sessionId !== scanSession || scanLocked) continue;
             const file = new File([blob], 'live_frame.jpg', { type: 'image/jpeg' });
             const text = await helper.scanFile(file, false);
             if (text && text.trim()) {
-              handleDecodedValue(text.trim(), snapCanvas.toDataURL('image/jpeg', 0.82));
+              handleDecodedValue(text.trim(), fullCanvas.toDataURL('image/jpeg', 0.85));
+              return;
             }
           }
         } catch (_) {
@@ -1618,6 +1669,7 @@
 
       const titleMap = {
         oduSn: 'Scan SN ODU',
+        oduId: 'Scan IMEI / MAC ODU',
         iduSn: 'Scan SN Router',
         esimCode: 'Scan Barcode / Kode eSIM'
       };
@@ -1650,6 +1702,7 @@
 
       const attempts = isMobileDevice()
         ? [
+            { video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false },
             { video: { facingMode: { ideal: 'environment' } }, audio: false },
             { video: { facingMode: 'environment' }, audio: false },
             { video: { facingMode: 'user' }, audio: false },
@@ -1679,7 +1732,7 @@
         const activeId = track && track.getSettings ? track.getSettings().deviceId : '';
         await populateCameraList(activeId);
         statusEl.textContent = 'Kamera aktif — arahkan ke barcode';
-        diagEl.textContent = 'Sejajarkan barcode / QR di dalam kotak sudut putih. Jika tidak auto-detect, klik Tutup Barcode untuk menyimpan foto barcode yang terlihat dan menutup kamera.';
+        diagEl.textContent = 'Dekatkan barcode S/N, MAC, atau QR eSIM ke kotak sudut putih. Jika tidak auto-detect, klik Tutup Barcode untuk menyimpan foto barcode yang terlihat dan menutup kamera.';
       } else if (sessionId === scanSession) {
         statusEl.textContent = 'Kamera tidak tersedia — klik Unggah Foto Barcode';
         diagEl.textContent = `Info: ${lastErr || 'Izin kamera tidak muncul/ditolak'} (${proto}). Cek izin situs di browser HP atau gunakan Unggah Foto Barcode.`;
@@ -1699,7 +1752,7 @@
         }
         const img = new Image();
         img.onload = () => {
-          decodeFromImageElement(img)
+          decodeFromImageElement(img, target)
             .then((txt) => handleDecodedValue(txt, dataUrl))
             .catch(() => {
               document.getElementById('scanStatusText').textContent = 'Barcode tidak terbaca pada foto';
@@ -2081,13 +2134,14 @@
         prev.src = '';
         prev.style.display = 'none';
       });
-      ['oduSn', 'iduSn', 'esimCode'].forEach((k) => {
+      ['oduSn', 'oduId', 'iduSn', 'esimCode'].forEach((k) => {
         snLabelPhotos[k] = '';
         const p = document.getElementById(`snPrev_${k}`);
         const inf = document.getElementById(`snInfo_${k}`);
         p.src = '';
         p.style.display = 'none';
         if (k === 'oduSn') inf.textContent = 'Belum ada foto label ODU';
+        else if (k === 'oduId') inf.textContent = 'Belum ada foto IMEI / MAC';
         else if (k === 'iduSn') inf.textContent = 'Belum ada foto label Router';
         else inf.textContent = 'Belum ada foto label eSIM';
       });
