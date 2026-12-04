@@ -815,8 +815,8 @@
             <input id="techName" type="text" placeholder="Nama lengkap teknisi" oninput="saveTech(); refreshProgress();" />
           </div>
           <div class="field">
-            <label for="techId">ID / Kode Tim Teknisi <span class="req">*</span></label>
-            <input id="techId" type="text" placeholder="Contoh: T01 / TECH-09" oninput="saveTech(); refreshProgress();" />
+            <label for="techId">Akun Mateline <span class="req">*</span></label>
+            <input id="techId" type="text" placeholder="Contoh: mateline.t01 / akun mateline" oninput="saveTech(); refreshProgress();" />
           </div>
         </div>
 
@@ -833,8 +833,8 @@
         <div class="panel-soft" style="margin-top: 6px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
             <div>
-              <strong style="font-size:13.5px;">Koordinat GPS</strong>
-              <div style="font-size:12px; color:var(--muted);">Ambil otomatis dari lokasi perangkat atau isi manual</div>
+              <strong style="font-size:13.5px;">Koordinat GPS Customers</strong>
+              <div style="font-size:12px; color:var(--muted);">Ambil otomatis dari lokasi pelanggan atau isi manual; jika tidak terbaca di scan harap dibantu masukan secara manual</div>
             </div>
             <button type="button" class="btn btn-sky" onclick="fetchGPS()">Ambil GPS</button>
           </div>
@@ -855,7 +855,7 @@
         <div class="sec-head">
           <div>
             <h2 class="sec-title">Perangkat CPE Outdoor, Router, eSIM &amp; Sinyal</h2>
-            <p class="sec-sub">Scan barcode/QR langsung, unggah foto label, atau input manual serial number &amp; eSIM</p>
+            <p class="sec-sub">Scan barcode/QR langsung, unggah foto label, atau input manual — jika tidak terbaca di scan harap dibantu masukan secara manual</p>
           </div>
           <span class="tag tag-blue">Barcode Ready</span>
         </div>
@@ -875,7 +875,7 @@
             <div class="field">
               <label for="oduSn">Serial Number (SN) ODU <span class="req">*</span></label>
               <div class="input-row">
-                <input id="oduSn" type="text" placeholder="Scan, foto, atau ketik SN ODU" oninput="refreshProgress()" />
+                <input id="oduSn" type="text" placeholder="Scan, foto, atau input manual SN ODU" oninput="refreshProgress()" />
                 <button type="button" class="btn btn-primary btn-rect" onclick="openScan('oduSn')">Scan</button>
                 <button type="button" class="btn btn-ghost btn-rect" onclick="document.getElementById('snFile_oduSn').click()">Foto</button>
                 <input id="snFile_oduSn" type="file" accept="image/*" capture="environment" style="display:none;" onchange="pickSnPhoto('oduSn', this)" />
@@ -887,23 +887,23 @@
             </div>
 
             <div class="field">
-              <label for="oduId">IMEI / MAC Address <span class="opt">(Opsional)</span></label>
+              <label for="oduId">IMEI ODU <span class="opt">(Opsional)</span></label>
               <div class="input-row">
-                <input id="oduId" type="text" placeholder="Scan, foto, atau ketik IMEI / MAC" />
+                <input id="oduId" type="text" placeholder="Scan, foto, atau input manual IMEI ODU" />
                 <button type="button" class="btn btn-primary btn-rect" onclick="openScan('oduId')">Scan</button>
                 <button type="button" class="btn btn-ghost btn-rect" onclick="document.getElementById('snFile_oduId').click()">Foto</button>
                 <input id="snFile_oduId" type="file" accept="image/*" capture="environment" style="display:none;" onchange="pickSnPhoto('oduId', this)" />
               </div>
               <div class="sn-meta">
-                <img id="snPrev_oduId" class="sn-thumb" alt="Foto IMEI / MAC" />
-                <span id="snInfo_oduId" class="sn-caption">Belum ada foto IMEI / MAC</span>
+                <img id="snPrev_oduId" class="sn-thumb" alt="Foto IMEI ODU" />
+                <span id="snInfo_oduId" class="sn-caption">Belum ada foto IMEI ODU</span>
               </div>
             </div>
 
             <div class="field">
               <label for="esimCode">Barcode / Nomor eSIM <span class="opt">(MSISDN / ICCID)</span></label>
               <div class="input-row">
-                <input id="esimCode" type="text" placeholder="Scan, foto, atau ketik nomor eSIM" />
+                <input id="esimCode" type="text" placeholder="Scan, foto, atau input manual nomor eSIM" />
                 <button type="button" class="btn btn-primary btn-rect" onclick="openScan('esimCode')">Scan</button>
                 <button type="button" class="btn btn-ghost btn-rect" onclick="document.getElementById('snFile_esimCode').click()">Foto</button>
                 <input id="snFile_esimCode" type="file" accept="image/*" capture="environment" style="display:none;" onchange="pickSnPhoto('esimCode', this)" />
@@ -929,7 +929,7 @@
             <div class="field">
               <label for="iduSn">Serial Number (SN) Router <span class="req">*</span></label>
               <div class="input-row">
-                <input id="iduSn" type="text" placeholder="Scan, foto, atau ketik SN Router" oninput="refreshProgress()" />
+                <input id="iduSn" type="text" placeholder="Scan, foto, atau input manual SN Router" oninput="refreshProgress()" />
                 <button type="button" class="btn btn-primary btn-rect" onclick="openScan('iduSn')">Scan</button>
                 <button type="button" class="btn btn-ghost btn-rect" onclick="document.getElementById('snFile_iduSn').click()">Foto</button>
                 <input id="snFile_iduSn" type="file" accept="image/*" capture="environment" style="display:none;" onchange="pickSnPhoto('iduSn', this)" />
@@ -940,8 +940,22 @@
               </div>
             </div>
 
+            <div class="field">
+              <label for="iduMac">MAC Address Router <span class="opt">(Opsional)</span></label>
+              <div class="input-row">
+                <input id="iduMac" type="text" placeholder="Scan, foto, atau input manual MAC Router" />
+                <button type="button" class="btn btn-primary btn-rect" onclick="openScan('iduMac')">Scan</button>
+                <button type="button" class="btn btn-ghost btn-rect" onclick="document.getElementById('snFile_iduMac').click()">Foto</button>
+                <input id="snFile_iduMac" type="file" accept="image/*" capture="environment" style="display:none;" onchange="pickSnPhoto('iduMac', this)" />
+              </div>
+              <div class="sn-meta">
+                <img id="snPrev_iduMac" class="sn-thumb" alt="Foto MAC Router" />
+                <span id="snInfo_iduMac" class="sn-caption">Belum ada foto MAC Router</span>
+              </div>
+            </div>
+
             <div class="tip-box">
-              Arahkan kotak bidik ramping tepat ke 1 baris barcode <strong>S/N</strong> (barcode EAN &amp; Postel otomatis diabaikan). Jika belum terbaca otomatis, klik <strong>Tutup Barcode</strong> untuk menyimpan foto label yang terlihat.
+              Arahkan kotak bidik ramping tepat ke 1 baris barcode <strong>S/N</strong> atau <strong>MAC</strong> (EAN &amp; Postel otomatis diabaikan). Jika tidak terbaca di scan, harap dibantu masukan secara manual atau klik <strong>Tutup Barcode</strong>.
             </div>
           </div>
         </div>
@@ -980,7 +994,7 @@
         <div class="sec-head">
           <div>
             <h2 class="sec-title">Dokumentasi Foto Lapangan</h2>
-            <p class="sec-sub">Otomatis dikompres &amp; diberi watermark waktu + koordinat</p>
+            <p class="sec-sub">Otomatis dikompres &amp; diberi watermark waktu + koordinat GPS customers</p>
           </div>
           <span class="tag tag-blue" id="photoCount">0 / 4 Foto</span>
         </div>
@@ -1109,7 +1123,7 @@
       </div>
 
       <div class="scan-hint-line" id="scanDiagLine">
-        Sejajarkan tepat 1 baris barcode S/N di dalam kotak ramping putih. Jika tidak auto-detect, klik <strong>Tutup Barcode</strong> untuk menyimpan foto barcode dan menutup kamera.
+        Sejajarkan tepat 1 baris barcode di dalam kotak ramping putih. Jika tidak terbaca di scan, harap dibantu masukan secara manual atau klik <strong>Tutup Barcode</strong>.
       </div>
     </div>
   </div>
@@ -1148,7 +1162,7 @@
     const KEY_TECH = 'fwa_modern_tech_v1';
 
     const photoMap = { 1: '', 2: '', 3: '', 4: '' };
-    const snLabelPhotos = { oduSn: '', oduId: '', iduSn: '', esimCode: '' };
+    const snLabelPhotos = { oduSn: '', oduId: '', iduSn: '', iduMac: '', esimCode: '' };
     let scanTarget = null;
     let fileQrHelper = null;
     let nativeLinearDetector = null;
@@ -1209,15 +1223,15 @@
     }
 
     function fetchGPS() {
-      if (!navigator.geolocation) return toast('Perangkat tidak mendukung GPS otomatis.');
-      toast('Mengambil koordinat GPS...');
+      if (!navigator.geolocation) return toast('Perangkat tidak mendukung GPS otomatis. Jika tidak terbaca di scan harap dibantu masukan secara manual.');
+      toast('Mengambil koordinat GPS customers...');
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           document.getElementById('lat').value = pos.coords.latitude.toFixed(6);
           document.getElementById('lng').value = pos.coords.longitude.toFixed(6);
-          toast('Koordinat GPS diperbarui.');
+          toast('Koordinat GPS customers diperbarui.');
         },
-        () => toast('Gagal ambil GPS. Cek izin lokasi atau isi manual.'),
+        () => toast('Gagal ambil GPS. Jika tidak terbaca di scan harap dibantu masukan secara manual.'),
         { enableHighAccuracy: true, timeout: 10000 }
       );
     }
@@ -1254,13 +1268,13 @@
       const target = scanTarget;
       const snapUrl = snapshotVideoDataUrl();
       if (snapUrl) {
-        setSnLabelPhoto(target, snapUrl, 'Foto barcode tersimpan (belum auto-detect, silakan ketik manual)');
+        setSnLabelPhoto(target, snapUrl, 'Foto barcode tersimpan — jika tidak terbaca di scan harap dibantu masukan secara manual');
       }
       scanLocked = true;
       closeScan();
       const el = document.getElementById(target);
       if (el) el.focus();
-      toast(snapUrl ? 'Foto barcode disimpan & scanner ditutup.' : 'Scanner ditutup.');
+      toast(snapUrl ? 'Foto barcode disimpan. Jika tidak terbaca di scan harap dibantu masukan secara manual.' : 'Scanner ditutup. Jika tidak terbaca di scan harap dibantu masukan secara manual.');
     }
 
     function cleanScannedValue(raw) {
@@ -1361,6 +1375,12 @@
           { sx: Math.round(w * 0.55), sy: Math.round(h * 0.22), sw: Math.round(w * 0.45), sh: Math.round(h * 0.45), minW: 1100 },
           { sx: 0, sy: 0, sw: w, sh: h, minW: 1100 }
         );
+      } else if (targetFieldId === 'iduMac') {
+        rects.push(
+          { sx: Math.round(w * 0.22), sy: Math.round(h * 0.2), sw: Math.round(w * 0.52), sh: Math.round(h * 0.26), minW: 1400 },
+          { sx: Math.round(w * 0.15), sy: Math.round(h * 0.18), sw: Math.round(w * 0.65), sh: Math.round(h * 0.35), minW: 1400 },
+          { sx: 0, sy: 0, sw: w, sh: h, minW: 1300 }
+        );
       } else {
         rects.push(
           { sx: Math.round(w * 0.34), sy: Math.round(h * 0.26), sw: Math.round(w * 0.42), sh: Math.round(h * 0.34), minW: 1400 },
@@ -1398,6 +1418,11 @@
         if (!dedup.some((d) => d.val === item.val)) dedup.push(item);
       }
       dedup.sort((a, b) => a.top - b.top);
+
+      if (targetFieldId === 'iduMac') {
+        const macHit = dedup.find((d) => /^[0-9A-F]{12}$/i.test(d.val) || /^([0-9A-F]{2}[:-]){5}[0-9A-F]{2}$/i.test(d.val));
+        return (macHit || dedup[0]).val;
+      }
 
       if (targetFieldId === 'oduId') {
         const imeiOrMac = dedup.find((d) => /^\d{15}$/.test(d.val) || /^[0-9A-F]{12}$/i.test(d.val));
@@ -1463,8 +1488,8 @@
               toast(`Terbaca dari foto: ${decodedText}`);
             })
             .catch(() => {
-              info.textContent = 'Foto tersimpan (barcode tidak terbaca otomatis, silakan ketik manual)';
-              toast('Barcode tidak terbaca otomatis. Foto tersimpan, silakan ketik manual.');
+              info.textContent = 'Jika tidak terbaca di scan harap dibantu masukan secara manual (foto tersimpan)';
+              toast('Jika tidak terbaca di scan harap dibantu masukan secara manual.');
             });
         };
         img.src = e.target.result;
@@ -1490,7 +1515,7 @@
           const lat = document.getElementById('lat').value.trim();
           const lng = document.getElementById('lng').value.trim();
           const wo = document.getElementById('woNumber').value.trim() || 'NO-WO';
-          const stamp = `${nowStr()} | ${wo}${lat && lng ? ` | ${lat}, ${lng}` : ''}`;
+          const stamp = `${nowStr()} | ${wo}${lat && lng ? ` | GPS Customers: ${lat}, ${lng}` : ''}`;
 
           const bh = Math.max(24, Math.round(cv.height * 0.052));
           ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
@@ -1757,8 +1782,9 @@
 
       const titleMap = {
         oduSn: 'Scan SN ODU',
-        oduId: 'Scan IMEI / MAC ODU',
+        oduId: 'Scan IMEI ODU',
         iduSn: 'Scan SN Router',
+        iduMac: 'Scan MAC Address Router',
         esimCode: 'Scan Barcode / Kode eSIM'
       };
       document.getElementById('scanTitle').textContent = titleMap[target] || 'Scan Barcode';
@@ -1781,14 +1807,14 @@
       const hasMedia = Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 
       if (!secure) {
-        statusEl.textContent = 'Kamera butuh HTTPS — gunakan Unggah Foto Barcode';
-        diagEl.textContent = `Konteks tidak aman (${proto}//${location.host || 'local'}). Browser memblokir prompt izin kamera di luar HTTPS/localhost.`;
+        statusEl.textContent = 'Kamera butuh HTTPS — jika tidak terbaca di scan harap dibantu masukan secara manual';
+        diagEl.textContent = `Konteks tidak aman (${proto}//${location.host || 'local'}). Jika tidak terbaca di scan harap dibantu masukan secara manual atau gunakan Unggah Foto Barcode.`;
         return;
       }
 
       if (!hasMedia) {
-        statusEl.textContent = 'Kamera tidak tersedia — klik Unggah Foto Barcode';
-        diagEl.textContent = 'navigator.mediaDevices.getUserMedia tidak tersedia di browser/webview ini. Buka di Chrome/Safari atau pakai Unggah Foto Barcode.';
+        statusEl.textContent = 'Kamera tidak tersedia — jika tidak terbaca di scan harap dibantu masukan secara manual';
+        diagEl.textContent = 'Kamera tidak tersedia di browser ini. Jika tidak terbaca di scan harap dibantu masukan secara manual atau klik Unggah Foto Barcode.';
         return;
       }
 
@@ -1827,11 +1853,11 @@
         await populateCameraList(activeId);
         statusEl.textContent = 'Kamera aktif — arahkan ke barcode';
         diagEl.textContent = target === 'esimCode'
-          ? 'Sejajarkan QR eSIM di dalam kotak putih.'
-          : 'Sejajarkan tepat 1 baris barcode S/N di dalam kotak ramping putih (EAN & Postel otomatis diabaikan). Klik Tutup Barcode jika ingin simpan foto & tutup.';
+          ? 'Sejajarkan QR eSIM di dalam kotak putih. Jika tidak terbaca di scan harap dibantu masukan secara manual.'
+          : 'Sejajarkan tepat 1 baris barcode di dalam kotak ramping putih (EAN & Postel otomatis diabaikan). Jika tidak terbaca di scan harap dibantu masukan secara manual.';
       } else if (sessionId === scanSession) {
-        statusEl.textContent = 'Kamera tidak tersedia — klik Unggah Foto Barcode';
-        diagEl.textContent = `Info: ${lastErr || 'Izin kamera tidak muncul/ditolak'} (${proto}). Cek izin situs di browser HP atau gunakan Unggah Foto Barcode.`;
+        statusEl.textContent = 'Kamera tidak tersedia — jika tidak terbaca di scan harap dibantu masukan secara manual';
+        diagEl.textContent = `Info: ${lastErr || 'Izin kamera tidak muncul/ditolak'} (${proto}). Jika tidak terbaca di scan harap dibantu masukan secara manual.`;
       }
     }
 
@@ -1851,8 +1877,8 @@
           decodeFromImageElement(img, target)
             .then((txt) => handleDecodedValue(txt, dataUrl))
             .catch(() => {
-              document.getElementById('scanStatusText').textContent = 'Barcode tidak terbaca pada foto';
-              toast('Barcode tidak terbaca pada gambar.');
+              document.getElementById('scanStatusText').textContent = 'Jika tidak terbaca di scan harap dibantu masukan secara manual';
+              toast('Jika tidak terbaca di scan harap dibantu masukan secara manual.');
             });
         };
         img.src = dataUrl;
@@ -1884,6 +1910,7 @@
         esimCode: document.getElementById('esimCode').value.trim(),
         iduModel: document.getElementById('iduModel').value.trim(),
         iduSn: document.getElementById('iduSn').value.trim(),
+        iduMac: document.getElementById('iduMac').value.trim(),
         rsrp: document.getElementById('rsrp').value.trim(),
         sinr: document.getElementById('sinr').value.trim(),
         dl: document.getElementById('dl').value.trim(),
@@ -1900,14 +1927,14 @@
       const msg = [
         `*LAPORAN EVIDENCE FWA*`,
         `WO: ${d.woNumber || '-'} (${d.jobType})`,
-        `Teknisi: ${d.techName || '-'} [${d.techId || '-'}]`,
+        `Teknisi: ${d.techName || '-'} | Akun Mateline: ${d.techId || '-'}`,
         `Pelanggan: ${d.customer || '-'}`,
         `Alamat: ${d.address || '-'}`,
-        `Koordinat: ${d.lat && d.lng ? `${d.lat}, ${d.lng}` : '-'}`,
+        `Koordinat GPS Customers: ${d.lat && d.lng ? `${d.lat}, ${d.lng}` : '-'}`,
         ``,
-        `ODU: ${d.oduModel || '-'} | SN: ${d.oduSn || '-'}`,
+        `ODU: ${d.oduModel || '-'} | SN: ${d.oduSn || '-'} | IMEI: ${d.oduId || '-'}`,
         `eSIM: ${d.esimCode || '-'}`,
-        `Router: ${d.iduModel || '-'} | SN: ${d.iduSn || '-'}`,
+        `Router: ${d.iduModel || '-'} | SN: ${d.iduSn || '-'} | MAC: ${d.iduMac || '-'}`,
         `Sinyal: RSRP ${d.rsrp || '-'} / SINR ${d.sinr || '-'}`,
         `Speed: DL ${d.dl || '-'} / UL ${d.ul || '-'}`,
         `Catatan: ${d.notes || '-'}`
@@ -1944,17 +1971,17 @@
           </div>
 
           <table style="width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:12px;">
-            <tr><td style="padding:4px 0; width:150px; color:#475569;"><strong>No. Work Order</strong></td><td>: <strong>${d.woNumber || '-'}</strong> (${d.jobType})</td></tr>
-            <tr><td style="padding:4px 0; color:#475569;"><strong>Teknisi</strong></td><td>: ${d.techName || '-'} (${d.techId || '-'})</td></tr>
+            <tr><td style="padding:4px 0; width:170px; color:#475569;"><strong>No. Work Order</strong></td><td>: <strong>${d.woNumber || '-'}</strong> (${d.jobType})</td></tr>
+            <tr><td style="padding:4px 0; color:#475569;"><strong>Teknisi &amp; Akun Mateline</strong></td><td>: ${d.techName || '-'} (${d.techId || '-'})</td></tr>
             <tr><td style="padding:4px 0; color:#475569;"><strong>Pelanggan</strong></td><td>: ${d.customer || '-'}</td></tr>
             <tr><td style="padding:4px 0; color:#475569;"><strong>Alamat</strong></td><td>: ${d.address || '-'}</td></tr>
-            <tr><td style="padding:4px 0; color:#475569;"><strong>Koordinat GPS</strong></td><td>: ${d.lat || '-'}, ${d.lng || '-'}</td></tr>
+            <tr><td style="padding:4px 0; color:#475569;"><strong>Koordinat GPS Customers</strong></td><td>: ${d.lat || '-'}, ${d.lng || '-'}</td></tr>
           </table>
 
           <div style="background:#f8fafd; border:1px solid #e2e8f2; border-radius:8px; padding:10px; font-size:12.5px; margin-bottom:12px;">
-            <div style="margin-bottom:4px;"><strong>CPE Outdoor (ODU):</strong> ${d.oduModel || '-'} | SN: <strong>${d.oduSn || '-'}</strong> | IMEI/MAC: ${d.oduId || '-'}</div>
+            <div style="margin-bottom:4px;"><strong>CPE Outdoor (ODU):</strong> ${d.oduModel || '-'} | SN: <strong>${d.oduSn || '-'}</strong> | IMEI: ${d.oduId || '-'}</div>
             <div style="margin-bottom:4px;"><strong>eSIM:</strong> <strong>${d.esimCode || '-'}</strong></div>
-            <div style="margin-bottom:4px;"><strong>Router Indoor (IDU):</strong> ${d.iduModel || '-'} | SN: <strong>${d.iduSn || '-'}</strong></div>
+            <div style="margin-bottom:4px;"><strong>Router Indoor (IDU):</strong> ${d.iduModel || '-'} | SN: <strong>${d.iduSn || '-'}</strong> | MAC: ${d.iduMac || '-'}</div>
             <div><strong>Sinyal &amp; Speedtest:</strong> RSRP ${d.rsrp || '-'} | SINR ${d.sinr || '-'} | DL ${d.dl || '-'} | UL ${d.ul || '-'}</div>
           </div>
 
@@ -2033,16 +2060,16 @@
         doc.setFontSize(10.5);
         doc.setTextColor(15, 23, 42);
         const lines = [
-          `No. Work Order : ${d.woNumber || '-'} (${d.jobType || '-'})`,
-          `Teknisi        : ${d.techName || '-'} (${d.techId || '-'})`,
-          `Pelanggan      : ${d.customer || '-'}`,
-          `Alamat         : ${d.address || '-'}`,
-          `Koordinat GPS  : ${d.lat || '-'}, ${d.lng || '-'}`,
-          `CPE Outdoor    : ${d.oduModel || '-'} | SN: ${d.oduSn || '-'} | IMEI/MAC: ${d.oduId || '-'}`,
-          `eSIM           : ${d.esimCode || '-'}`,
-          `Router Indoor  : ${d.iduModel || '-'} | SN: ${d.iduSn || '-'}`,
-          `Sinyal & Speed : RSRP ${d.rsrp || '-'} | SINR ${d.sinr || '-'} | DL ${d.dl || '-'} | UL ${d.ul || '-'}`,
-          `Catatan        : ${d.notes || '-'}`
+          `No. Work Order     : ${d.woNumber || '-'} (${d.jobType || '-'})`,
+          `Teknisi & Mateline : ${d.techName || '-'} (${d.techId || '-'})`,
+          `Pelanggan          : ${d.customer || '-'}`,
+          `Alamat             : ${d.address || '-'}`,
+          `GPS Customers      : ${d.lat || '-'}, ${d.lng || '-'}`,
+          `CPE Outdoor        : ${d.oduModel || '-'} | SN: ${d.oduSn || '-'} | IMEI: ${d.oduId || '-'}`,
+          `eSIM               : ${d.esimCode || '-'}`,
+          `Router Indoor      : ${d.iduModel || '-'} | SN: ${d.iduSn || '-'} | MAC: ${d.iduMac || '-'}`,
+          `Sinyal & Speed     : RSRP ${d.rsrp || '-'} | SINR ${d.sinr || '-'} | DL ${d.dl || '-'} | UL ${d.ul || '-'}`,
+          `Catatan            : ${d.notes || '-'}`
         ];
 
         for (const line of lines) {
@@ -2142,8 +2169,11 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             ...d,
+            matelineAccount: d.techId,
+            gpsCustomers: d.lat && d.lng ? `${d.lat}, ${d.lng}` : '',
             customerInfo: d.customer,
             oduImei: d.oduId,
+            iduMac: d.iduMac,
             dlSpeed: d.dl,
             ulSpeed: d.ul,
             token: SECRET_TOKEN
@@ -2164,7 +2194,7 @@
               <div>
                 <strong>${item.woNumber || 'Tanpa WO'}</strong>
                 <div style="font-size:12px; color:var(--muted);">${item.customer || '-'} • ${item.timestamp || ''}</div>
-                <div style="font-size:12px;">ODU: ${item.oduSn || '-'} | IDU: ${item.iduSn || '-'} | eSIM: ${item.esimCode || '-'}</div>
+                <div style="font-size:12px;">ODU: ${item.oduSn || '-'} | IDU: ${item.iduSn || '-'} ${item.iduMac ? `(${item.iduMac})` : ''} | eSIM: ${item.esimCode || '-'}</div>
               </div>
               <button type="button" class="btn btn-ghost" onclick="delHist(${i})">Hapus</button>
             </div>
@@ -2198,7 +2228,7 @@
     function fillDemo() {
       document.getElementById('woNumber').value = 'WO-FWA-20261203-104';
       document.getElementById('techName').value = 'Rizky Pratama';
-      document.getElementById('techId').value = 'T01';
+      document.getElementById('techId').value = 'mateline.t01';
       document.getElementById('customer').value = 'Hendra Wijaya / 0812-3456-7890';
       document.getElementById('address').value = 'Jl. Kopo Permai II Blok A12, Bandung';
       document.getElementById('lat').value = '-6.958310';
@@ -2209,6 +2239,7 @@
       document.getElementById('esimCode').value = '628176083350 / 8962112181026637229';
       document.getElementById('iduModel').value = 'ZTE T3000';
       document.getElementById('iduSn').value = '324762191024';
+      document.getElementById('iduMac').value = '5CFFA90CB4E2';
       document.getElementById('rsrp').value = '-80 dBm';
       document.getElementById('sinr').value = '19.0 dB';
       document.getElementById('dl').value = '162 Mbps';
@@ -2222,7 +2253,7 @@
 
     function resetForm() {
       if (!confirm('Kosongkan isian saat ini? (Profil teknisi tetap tersimpan)')) return;
-      ['woNumber', 'customer', 'address', 'lat', 'lng', 'oduModel', 'oduSn', 'oduId', 'esimCode', 'iduModel', 'iduSn', 'rsrp', 'sinr', 'dl', 'ul', 'notes']
+      ['woNumber', 'customer', 'address', 'lat', 'lng', 'oduModel', 'oduSn', 'oduId', 'esimCode', 'iduModel', 'iduSn', 'iduMac', 'rsrp', 'sinr', 'dl', 'ul', 'notes']
         .forEach((id) => { document.getElementById(id).value = ''; });
       [1, 2, 3, 4].forEach((n) => {
         photoMap[n] = '';
@@ -2230,7 +2261,7 @@
         prev.src = '';
         prev.style.display = 'none';
       });
-      ['oduSn', 'oduId', 'iduSn', 'esimCode'].forEach((k) => {
+      ['oduSn', 'oduId', 'iduSn', 'iduMac', 'esimCode'].forEach((k) => {
         snLabelPhotos[k] = '';
         const p = document.getElementById(`snPrev_${k}`);
         const inf = document.getElementById(`snInfo_${k}`);
@@ -2238,7 +2269,8 @@
         p.style.display = 'none';
         if (k === 'oduSn') inf.textContent = 'Belum ada foto label ODU';
         else if (k === 'iduSn') inf.textContent = 'Belum ada foto label Router';
-        else if (k === 'oduId') inf.textContent = 'Belum ada foto IMEI / MAC';
+        else if (k === 'iduMac') inf.textContent = 'Belum ada foto MAC Router';
+        else if (k === 'oduId') inf.textContent = 'Belum ada foto IMEI ODU';
         else inf.textContent = 'Belum ada foto label eSIM';
       });
       document.getElementById('photoCount').textContent = '0 / 4 Foto';
