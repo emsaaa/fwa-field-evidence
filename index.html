@@ -1,0 +1,2059 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FWA Field Evidence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafd;
+      --ink: #0f172a;
+      --ink-2: #334155;
+      --muted: #64748b;
+      --border: #e2e8f2;
+      --border-input: #d5dfec;
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --blue-mid: #dbeafe;
+      --sky: #0284c7;
+      --sky-soft: #e0f2fe;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --danger: #e11d48;
+      --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.03), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius-2xl: 20px;
+      --radius-xl: 14px;
+      --radius-lg: 11px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 88px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 13px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.25);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .ver-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--blue);
+      background: var(--blue-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+    }
+    .btn-primary:hover { background: var(--blue-hover); }
+
+    .btn-sky {
+      background: var(--sky);
+      color: #fff;
+    }
+    .btn-sky:hover { background: #0369a1; }
+
+    .btn-soft {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+    .btn-soft:hover { background: var(--blue-mid); }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--ink-2);
+      border-color: var(--border);
+    }
+    .btn-ghost:hover { background: var(--surface-soft); border-color: #cbd5e1; }
+
+    .btn-rect { border-radius: var(--radius-lg); }
+
+    .count-chip {
+      background: var(--blue);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .shell {
+      max-width: 1160px;
+      margin: 22px auto 0;
+      padding: 0 22px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .side-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-2xl);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .side-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .clock-val {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--sky);
+      background: var(--sky-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .status-dot::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--sky);
+    }
+
+    .prog-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+
+    .prog-big {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--blue);
+    }
+
+    .prog-meta {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .track {
+      height: 7px;
+      background: var(--blue-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, var(--blue));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .nav-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 14px;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--ink-2);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 11px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.14s ease;
+    }
+
+    .nav-link:hover {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .nav-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 11.5px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .main-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-2xl);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .sec-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .sec-sub {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .tag-blue { background: var(--blue-soft); color: var(--blue); }
+    .tag-sky { background: var(--sky-soft); color: var(--sky); }
+    .tag-amber { background: var(--amber-soft); color: var(--amber); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .field:last-child { margin-bottom: 0; }
+
+    label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    .req { color: var(--danger); }
+    .opt { color: var(--muted); font-weight: 500; font-size: 11.5px; }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border-input);
+      border-radius: var(--radius-lg);
+      padding: 10px 13px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink);
+      background: var(--surface);
+      font-family: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+    }
+
+    input:hover, select:hover, textarea:hover {
+      border-color: #b5c6de;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.12);
+    }
+
+    textarea { min-height: 76px; resize: vertical; }
+
+    .panel-soft {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .input-row input {
+      flex: 1;
+      min-width: 135px;
+    }
+
+    .sn-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 3px;
+    }
+
+    .sn-thumb {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border-input);
+      display: none;
+      flex-shrink: 0;
+    }
+
+    .sn-caption {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .tip-box {
+      background: var(--blue-soft);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      font-size: 12px;
+      color: #1e40af;
+      line-height: 1.5;
+    }
+
+    .photo-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 15px;
+      background: var(--surface-soft);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .photo-preview {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      display: none;
+    }
+
+    .sig-pad {
+      width: 100%;
+      height: 165px;
+      border: 1.5px dashed #b9c9e0;
+      border-radius: var(--radius-xl);
+      background: var(--surface-soft);
+      touch-action: none;
+      display: block;
+    }
+
+    .sig-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .action-bar {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .page-footer {
+      text-align: center;
+      padding: 8px 0 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .page-footer strong {
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    .dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 35;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 10px 22px;
+    }
+
+    .dock-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .dock-note {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .dock-note strong { color: var(--blue); }
+
+    .dock-btns { display: flex; gap: 8px; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal.open { display: flex; }
+
+    .modal-card {
+      background: var(--surface);
+      border-radius: var(--radius-2xl);
+      border: 1px solid var(--border);
+      max-width: 660px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal-head h3 { margin: 0; font-size: 16px; }
+
+    .scanner-stage {
+      position: relative;
+      width: 100%;
+      min-height: 280px;
+      max-height: 360px;
+      background: #090d16;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scanner-video {
+      width: 100%;
+      height: 320px;
+      max-height: 360px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .reticle-overlay {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+    }
+
+    .reticle-box {
+      width: 72%;
+      max-width: 320px;
+      height: 140px;
+      position: relative;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.28);
+      border-radius: 6px;
+    }
+
+    .reticle-box::before,
+    .reticle-box::after,
+    .reticle-corners::before,
+    .reticle-corners::after {
+      content: "";
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-color: #ffffff;
+      border-style: solid;
+    }
+
+    .reticle-box::before { top: 0; left: 0; border-width: 3.5px 0 0 3.5px; }
+    .reticle-box::after { top: 0; right: 0; border-width: 3.5px 3.5px 0 0; }
+    .reticle-corners::before { bottom: 0; left: 0; border-width: 0 0 3.5px 3.5px; }
+    .reticle-corners::after { bottom: 0; right: 0; border-width: 0 3.5px 3.5px 0; }
+
+    .scanner-toolbar {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cam-select {
+      width: auto !important;
+      min-width: 160px;
+      padding: 7px 11px !important;
+      font-size: 12.5px !important;
+      border-radius: 999px !important;
+    }
+
+    .scan-hint-line {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .hist-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      right: 20px;
+      z-index: 80;
+      background: var(--ink);
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      display: none;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+    }
+
+    .toast.show { display: block; }
+
+    @media (max-width: 920px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .nav-menu { flex-direction: row; flex-wrap: wrap; }
+    }
+
+    @media (max-width: 820px) {
+      .grid-2, .grid-4, .action-bar { grid-template-columns: 1fr; }
+      .dock-note { display: none; }
+      .dock-btns, .dock-btns .btn { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">FWA</div>
+        <div>
+          <div class="brand-title">
+            <h1>Field Evidence</h1>
+            <span class="ver-pill">ODU &bull; IDU &bull; eSIM</span>
+          </div>
+          <p>Pelaporan Instalasi &amp; Maintenance Perangkat Lapangan</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="btn btn-ghost" onclick="openHistory()">
+          Riwayat <span class="count-chip" id="historyCount">0</span>
+        </button>
+        <button type="button" class="btn btn-soft" onclick="fillDemo()">Isi Contoh</button>
+        <button type="button" class="btn btn-ghost" onclick="resetForm()">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="side-card">
+        <div class="side-eyebrow">Waktu Lapangan</div>
+        <div class="clock-val" id="clockText">Memuat waktu...</div>
+        <div class="status-dot">Kamera &amp; GPS Aktif</div>
+      </div>
+
+      <div class="side-card">
+        <div class="prog-header">
+          <span class="prog-big" id="progressPct">0%</span>
+          <span class="prog-meta" id="progressCount">0/10 wajib</span>
+        </div>
+        <div class="track">
+          <div class="fill" id="progressFill"></div>
+        </div>
+
+        <nav class="nav-menu" aria-label="Navigasi">
+          <a class="nav-link" href="#sec-01"><span class="nav-badge">1</span> Identitas &amp; GPS</a>
+          <a class="nav-link" href="#sec-02"><span class="nav-badge">2</span> Perangkat &amp; eSIM</a>
+          <a class="nav-link" href="#sec-03"><span class="nav-badge">3</span> Foto Bukti</a>
+          <a class="nav-link" href="#sec-04"><span class="nav-badge">4</span> Tanda Tangan</a>
+          <a class="nav-link" href="#sec-05"><span class="nav-badge">5</span> Kirim &amp; Unduh</a>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="main-stack">
+      <section class="card" id="sec-01">
+        <div class="sec-head">
+          <div>
+            <h2 class="sec-title">Identitas Tiket, Teknisi &amp; Lokasi</h2>
+            <p class="sec-sub">Detail work order, petugas lapangan, dan titik koordinat pemasangan</p>
+          </div>
+          <span class="tag tag-blue">Wajib</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="woNumber">Nomor Work Order (WO) <span class="req">*</span></label>
+            <input id="woNumber" type="text" placeholder="Contoh: WO-FWA-20261203-104" oninput="refreshProgress()" />
+          </div>
+          <div class="field">
+            <label for="jobType">Jenis Pekerjaan <span class="req">*</span></label>
+            <select id="jobType" onchange="refreshProgress()">
+              <option value="Instalasi Baru">Instalasi Baru</option>
+              <option value="Perbaikan / Maintenance">Perbaikan / Maintenance</option>
+              <option value="Relokasi Perangkat">Relokasi Perangkat</option>
+              <option value="Ganti Perangkat">Ganti Perangkat</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="techName">Nama Teknisi <span class="req">*</span></label>
+            <input id="techName" type="text" placeholder="Nama lengkap teknisi" oninput="saveTech(); refreshProgress();" />
+          </div>
+          <div class="field">
+            <label for="techId">ID / Kode Tim Teknisi <span class="req">*</span></label>
+            <input id="techId" type="text" placeholder="Contoh: T01 / TECH-09" oninput="saveTech(); refreshProgress();" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="customer">Nama &amp; Kontak Pelanggan <span class="req">*</span></label>
+          <input id="customer" type="text" placeholder="Nama pelanggan / nomor HP" oninput="refreshProgress()" />
+        </div>
+
+        <div class="field">
+          <label for="address">Alamat Lengkap Lokasi <span class="req">*</span></label>
+          <textarea id="address" placeholder="Alamat rumah, patokan, atau detail posisi perangkat..." oninput="refreshProgress()"></textarea>
+        </div>
+
+        <div class="panel-soft" style="margin-top: 6px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+            <div>
+              <strong style="font-size:13.5px;">Koordinat GPS</strong>
+              <div style="font-size:12px; color:var(--muted);">Ambil otomatis dari lokasi perangkat atau isi manual</div>
+            </div>
+            <button type="button" class="btn btn-sky" onclick="fetchGPS()">Ambil GPS</button>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="lat">Latitude</label>
+              <input id="lat" type="text" placeholder="-6.917464" />
+            </div>
+            <div class="field">
+              <label for="lng">Longitude</label>
+              <input id="lng" type="text" placeholder="107.619123" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="sec-02">
+        <div class="sec-head">
+          <div>
+            <h2 class="sec-title">Perangkat CPE Outdoor, Router, eSIM &amp; Sinyal</h2>
+            <p class="sec-sub">Scan barcode/QR langsung, unggah foto label, atau input manual serial number &amp; eSIM</p>
+          </div>
+          <span class="tag tag-blue">Barcode Ready</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel-soft">
+            <div class="panel-head">
+              <strong style="font-size:14px;">CPE Outdoor (ODU) &amp; eSIM</strong>
+              <span class="tag tag-blue">OUTDOOR</span>
+            </div>
+
+            <div class="field">
+              <label for="oduModel">Model / Tipe ODU <span class="req">*</span></label>
+              <input id="oduModel" type="text" placeholder="Contoh: ZLT X17U / CPE Outdoor 5G" oninput="refreshProgress()" />
+            </div>
+
+            <div class="field">
+              <label for="oduSn">Serial Number (SN) ODU <span class="req">*</span></label>
+              <div class="input-row">
+                <input id="oduSn" type="text" placeholder="Scan, foto, atau ketik SN ODU" oninput="refreshProgress()" />
+                <button type="button" class="btn btn-primary btn-rect" onclick="openScan('oduSn')">Scan</button>
+                <button type="button" class="btn btn-ghost btn-rect" onclick="document.getElementById('snFile_oduSn').click()">Foto</button>
+                <input id="snFile_oduSn" type="file" accept="image/*" capture="environment" style="display:none;" onchange="pickSnPhoto('oduSn', this)" />
+              </div>
+              <div class="sn-meta">
+                <img id="snPrev_oduSn" class="sn-thumb" alt="Foto label ODU" />
+                <span id="snInfo_oduSn" class="sn-caption">Belum ada foto label ODU</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="oduId">IMEI / MAC Address <span class="opt">(Opsional)</span></label>
+              <input id="oduId" type="text" placeholder="IMEI atau MAC perangkat" />
+            </div>
+
+            <div class="field">
+              <label for="esimCode">Barcode / Nomor eSIM <span class="opt">(MSISDN / ICCID)</span></label>
+              <div class="input-row">
+                <input id="esimCode" type="text" placeholder="Scan, foto, atau ketik nomor eSIM" />
+                <button type="button" class="btn btn-primary btn-rect" onclick="openScan('esimCode')">Scan</button>
+                <button type="button" class="btn btn-ghost btn-rect" onclick="document.getElementById('snFile_esimCode').click()">Foto</button>
+                <input id="snFile_esimCode" type="file" accept="image/*" capture="environment" style="display:none;" onchange="pickSnPhoto('esimCode', this)" />
+              </div>
+              <div class="sn-meta">
+                <img id="snPrev_esimCode" class="sn-thumb" alt="Foto label eSIM" />
+                <span id="snInfo_esimCode" class="sn-caption">Belum ada foto label eSIM</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-soft">
+            <div class="panel-head">
+              <strong style="font-size:14px;">Router Indoor (IDU)</strong>
+              <span class="tag tag-sky">INDOOR</span>
+            </div>
+
+            <div class="field">
+              <label for="iduModel">Model / Tipe Router <span class="req">*</span></label>
+              <input id="iduModel" type="text" placeholder="Contoh: ZLT W3000H PLUS / Wi-Fi 6" oninput="refreshProgress()" />
+            </div>
+
+            <div class="field">
+              <label for="iduSn">Serial Number (SN) Router <span class="req">*</span></label>
+              <div class="input-row">
+                <input id="iduSn" type="text" placeholder="Scan, foto, atau ketik SN Router" oninput="refreshProgress()" />
+                <button type="button" class="btn btn-primary btn-rect" onclick="openScan('iduSn')">Scan</button>
+                <button type="button" class="btn btn-ghost btn-rect" onclick="document.getElementById('snFile_iduSn').click()">Foto</button>
+                <input id="snFile_iduSn" type="file" accept="image/*" capture="environment" style="display:none;" onchange="pickSnPhoto('iduSn', this)" />
+              </div>
+              <div class="sn-meta">
+                <img id="snPrev_iduSn" class="sn-thumb" alt="Foto label Router" />
+                <span id="snInfo_iduSn" class="sn-caption">Belum ada foto label Router</span>
+              </div>
+            </div>
+
+            <div class="tip-box">
+              Arahkan barcode atau QR ke area bingkai tengah saat kamera aktif (mendukung kamera HP maupun webcam PC). Bila kamera tidak diizinkan atau barcode terlalu kecil, pakai tombol <strong>Unggah Foto Barcode</strong>.
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-soft" style="margin-top: 14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <div>
+              <strong style="font-size:13.5px;">Kualitas Sinyal &amp; Uji Kecepatan</strong>
+              <div style="font-size:12px; color:var(--muted);">Opsional — isi bila dilakukan pengukuran saat serah terima</div>
+            </div>
+            <span class="tag tag-amber" id="signalBadge">Belum Diisi</span>
+          </div>
+
+          <div class="grid-4">
+            <div class="field">
+              <label for="rsrp">RSRP (dBm)</label>
+              <input id="rsrp" type="text" placeholder="-82 dBm" oninput="refreshSignalBadge()" />
+            </div>
+            <div class="field">
+              <label for="sinr">SINR (dB)</label>
+              <input id="sinr" type="text" placeholder="18.5 dB" oninput="refreshSignalBadge()" />
+            </div>
+            <div class="field">
+              <label for="dl">Download (Mbps)</label>
+              <input id="dl" type="text" placeholder="145 Mbps" oninput="refreshSignalBadge()" />
+            </div>
+            <div class="field">
+              <label for="ul">Upload (Mbps)</label>
+              <input id="ul" type="text" placeholder="42 Mbps" oninput="refreshSignalBadge()" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="sec-03">
+        <div class="sec-head">
+          <div>
+            <h2 class="sec-title">Dokumentasi Foto Lapangan</h2>
+            <p class="sec-sub">Otomatis dikompres &amp; diberi watermark waktu + koordinat</p>
+          </div>
+          <span class="tag tag-blue" id="photoCount">0 / 4 Foto</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="photo-card">
+            <div>
+              <strong style="font-size:13.5px;">1. Foto CPE Outdoor Terpasang</strong>
+              <p style="font-size:12px; color:var(--muted); margin:4px 0 6px;">Posisi bracket, arah antena, dan kerapihan kabel.</p>
+            </div>
+            <img id="prev1" class="photo-preview" alt="Foto 1" />
+            <input type="file" id="inPhoto1" accept="image/*" capture="environment" style="display:none;" onchange="onPhoto(1, this)" />
+            <button type="button" class="btn btn-ghost btn-rect" onclick="document.getElementById('inPhoto1').click()">Pilih / Ambil Foto ODU</button>
+          </div>
+
+          <div class="photo-card">
+            <div>
+              <strong style="font-size:13.5px;">2. Foto Router Indoor &amp; LED</strong>
+              <p style="font-size:12px; color:var(--muted); margin:4px 0 6px;">Indikator menyala normal dan koneksi aktif.</p>
+            </div>
+            <img id="prev2" class="photo-preview" alt="Foto 2" />
+            <input type="file" id="inPhoto2" accept="image/*" capture="environment" style="display:none;" onchange="onPhoto(2, this)" />
+            <button type="button" class="btn btn-ghost btn-rect" onclick="document.getElementById('inPhoto2').click()">Pilih / Ambil Foto Router</button>
+          </div>
+
+          <div class="photo-card">
+            <div>
+              <strong style="font-size:13.5px;">3. Foto Pelanggan Memegang Box &amp; BAST</strong>
+              <p style="font-size:12px; color:var(--muted); margin:4px 0 6px;">Pelanggan memegang box perangkat dan dokumen BAST.</p>
+            </div>
+            <img id="prev3" class="photo-preview" alt="Foto 3" />
+            <input type="file" id="inPhoto3" accept="image/*" capture="environment" style="display:none;" onchange="onPhoto(3, this)" />
+            <button type="button" class="btn btn-ghost btn-rect" onclick="document.getElementById('inPhoto3').click()">Pilih / Ambil Foto Pelanggan &amp; BAST</button>
+          </div>
+
+          <div class="photo-card">
+            <div>
+              <strong style="font-size:13.5px;">4. Foto BAST</strong>
+              <p style="font-size:12px; color:var(--muted); margin:4px 0 6px;">Foto lembar BAST yang sudah terisi dan ditandatangani.</p>
+            </div>
+            <img id="prev4" class="photo-preview" alt="Foto 4" />
+            <input type="file" id="inPhoto4" accept="image/*" capture="environment" style="display:none;" onchange="onPhoto(4, this)" />
+            <button type="button" class="btn btn-ghost btn-rect" onclick="document.getElementById('inPhoto4').click()">Pilih / Ambil Foto BAST</button>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top: 14px;">
+          <label for="notes">Catatan Teknis <span class="opt">(Opsional)</span></label>
+          <textarea id="notes" placeholder="Ringkasan pemasangan, kondisi LOS, atau kendala di lokasi..."></textarea>
+        </div>
+      </section>
+
+      <section class="card" id="sec-04">
+        <div class="sec-head">
+          <div>
+            <h2 class="sec-title">Tanda Tangan Digital Teknisi <span class="req">*</span></h2>
+            <p class="sec-sub">Goreskan tanda tangan pada area di bawah ini</p>
+          </div>
+          <span class="tag tag-amber" id="sigBadge">Belum Ada TTD</span>
+        </div>
+
+        <canvas id="sigPad" class="sig-pad"></canvas>
+        <div class="sig-footer">
+          <span style="font-size:12px; color:var(--muted);">Tanda tangan menyatakan data &amp; dokumentasi sesuai kondisi lapangan.</span>
+          <button type="button" class="btn btn-ghost" onclick="clearSig()">Hapus TTD</button>
+        </div>
+      </section>
+
+      <section class="card" id="sec-05">
+        <div class="sec-head">
+          <div>
+            <h2 class="sec-title">Kirim, Simpan &amp; Bagikan Laporan</h2>
+            <p class="sec-sub">Kirim ke Google Sheets, simpan riwayat lokal, salin format WA, atau unduh PDF</p>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button type="button" class="btn btn-primary" onclick="sendToSheets()">Kirim ke Sheets</button>
+          <button type="button" class="btn btn-sky" onclick="saveHistory()">Simpan Riwayat</button>
+          <button type="button" class="btn btn-soft" onclick="copyWA()">Salin Teks WA</button>
+          <button type="button" class="btn btn-ghost" onclick="openPrint()">Preview Cetak</button>
+          <button type="button" class="btn btn-ghost" onclick="downloadPDF()">Download PDF</button>
+        </div>
+      </section>
+
+      <footer class="page-footer">
+        powered by <strong>emsaaa</strong>
+      </footer>
+    </main>
+  </div>
+
+  <div class="dock">
+    <div class="dock-inner">
+      <div class="dock-note">Pastikan SN ODU, SN Router, dan TTD Teknisi terisi. &bull; powered by <strong>emsaaa</strong></div>
+      <div class="dock-btns">
+        <button type="button" class="btn btn-soft" onclick="downloadPDF()">Download PDF</button>
+        <button type="button" class="btn btn-primary" onclick="sendToSheets()">Kirim ke Sheets</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="scanModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="scanTitle">Scan SN ODU</h3>
+        <button type="button" class="btn btn-ghost" onclick="closeScan()">Tutup</button>
+      </div>
+
+      <div class="scanner-stage">
+        <video id="scanVideo" class="scanner-video" playsinline autoplay muted></video>
+        <div class="reticle-overlay" aria-hidden="true">
+          <div class="reticle-box">
+            <span class="reticle-corners"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="scanner-toolbar">
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <input type="file" id="scanFile" accept="image/*" style="display:none;" onchange="scanFileImg(this)" />
+          <button type="button" class="btn btn-ghost" onclick="document.getElementById('scanFile').click()">Unggah Foto Barcode</button>
+          <select id="cameraSelect" class="cam-select" onchange="switchCamera(this.value)" style="display:none;" aria-label="Pilih Kamera"></select>
+        </div>
+        <span id="scanStatusText" style="font-size:12px; color:var(--muted);">Menyiapkan kamera...</span>
+      </div>
+
+      <div class="scan-hint-line" id="scanDiagLine">
+        Sejajarkan barcode / QR di dalam kotak sudut putih. Di PC/Laptop bisa pilih kamera atau unggah foto label bila tidak terbaca kamera.
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="histModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Riwayat Tersimpan Lokal</h3>
+        <button type="button" class="btn btn-ghost" onclick="closeHistory()">Tutup</button>
+      </div>
+      <div id="histContainer"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="printModal">
+    <div class="modal-card" style="max-width:760px;">
+      <div class="modal-head">
+        <h3>Preview Laporan Evidence</h3>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-soft" onclick="downloadPDF()">Download PDF</button>
+          <button type="button" class="btn btn-primary" onclick="window.print()">Cetak</button>
+          <button type="button" class="btn btn-ghost" onclick="closePrint()">Tutup</button>
+        </div>
+      </div>
+      <div id="printBody" style="font-size:13px; line-height:1.55;"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbw_tIyhR-T2fK_pRLX8XxTZmqpudd3CcdQj37AD6NX5fToaxEnyw1IxsMPYo_6E2kca3g/exec';
+    const SECRET_TOKEN = 'FWAXL';
+
+    const KEY_HIST = 'fwa_modern_hist_v1';
+    const KEY_TECH = 'fwa_modern_tech_v1';
+
+    const photoMap = { 1: '', 2: '', 3: '', 4: '' };
+    const snLabelPhotos = { oduSn: '', iduSn: '', esimCode: '' };
+    let scanTarget = null;
+    let fileQrHelper = null;
+    let nativeDetector = null;
+    let mediaStream = null;
+    let scanTimer = null;
+    let signed = false;
+    let scanLocked = false;
+    let scanSession = 0;
+
+    function nowStr() {
+      const d = new Date();
+      const days = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+      const mons = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'];
+      const p = (n) => String(n).padStart(2, '0');
+      const s = `${days[d.getDay()]}, ${p(d.getDate())} ${mons[d.getMonth()]} ${d.getFullYear()} • ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+      document.getElementById('clockText').textContent = s;
+      return s;
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function saveTech() {
+      localStorage.setItem(KEY_TECH, JSON.stringify({
+        techName: document.getElementById('techName').value,
+        techId: document.getElementById('techId').value
+      }));
+    }
+
+    function loadTech() {
+      try {
+        const t = JSON.parse(localStorage.getItem(KEY_TECH) || '{}');
+        if (t.techName) document.getElementById('techName').value = t.techName;
+        if (t.techId) document.getElementById('techId').value = t.techId;
+      } catch (_) {}
+    }
+
+    function refreshProgress() {
+      const ids = ['woNumber', 'jobType', 'techName', 'techId', 'customer', 'address', 'oduModel', 'oduSn', 'iduModel', 'iduSn'];
+      const done = ids.filter((id) => document.getElementById(id).value.trim()).length;
+      const pct = Math.round((done / ids.length) * 100);
+      document.getElementById('progressFill').style.width = pct + '%';
+      document.getElementById('progressPct').textContent = pct + '%';
+      document.getElementById('progressCount').textContent = `${done}/${ids.length} wajib`;
+    }
+
+    function refreshSignalBadge() {
+      const filled = ['rsrp', 'sinr', 'dl', 'ul'].some((id) => document.getElementById(id).value.trim());
+      const b = document.getElementById('signalBadge');
+      b.textContent = filled ? 'Terisi' : 'Belum Diisi';
+      b.className = filled ? 'tag tag-sky' : 'tag tag-amber';
+    }
+
+    function fetchGPS() {
+      if (!navigator.geolocation) return toast('Perangkat tidak mendukung GPS otomatis.');
+      toast('Mengambil koordinat GPS...');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          document.getElementById('lat').value = pos.coords.latitude.toFixed(6);
+          document.getElementById('lng').value = pos.coords.longitude.toFixed(6);
+          toast('Koordinat GPS diperbarui.');
+        },
+        () => toast('Gagal ambil GPS. Cek izin lokasi atau isi manual.'),
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    function getNativeDetector() {
+      if (nativeDetector) return nativeDetector;
+      if ('BarcodeDetector' in window) {
+        try {
+          nativeDetector = new window.BarcodeDetector({
+            formats: ['qr_code', 'code_128', 'code_39', 'code_93', 'ean_13', 'ean_8', 'upc_a', 'upc_e', 'data_matrix', 'itf']
+          });
+          return nativeDetector;
+        } catch (_) {}
+      }
+      return null;
+    }
+
+    function getFileQrHelper() {
+      if (fileQrHelper) return fileQrHelper;
+      let host = document.getElementById('fileDecodeHost');
+      if (!host) {
+        host = document.createElement('div');
+        host.id = 'fileDecodeHost';
+        host.style.display = 'none';
+        document.body.appendChild(host);
+      }
+      fileQrHelper = new Html5Qrcode('fileDecodeHost', { verbose: false });
+      return fileQrHelper;
+    }
+
+    function makeCandidateCanvases(img) {
+      const w = img.width;
+      const h = img.height;
+      const crops = [
+        { sx: 0, sy: 0, sw: w, sh: h },
+        { sx: 0, sy: Math.round(h * 0.2), sw: Math.round(w * 0.6), sh: Math.round(h * 0.6) },
+        { sx: Math.round(w * 0.2), sy: Math.round(h * 0.2), sw: Math.round(w * 0.6), sh: Math.round(h * 0.6) },
+        { sx: Math.round(w * 0.4), sy: Math.round(h * 0.2), sw: Math.round(w * 0.6), sh: Math.round(h * 0.6) }
+      ];
+
+      return crops.map((c) => {
+        const cv = document.createElement('canvas');
+        const targetW = Math.min(1600, Math.max(900, Math.round(c.sw * 1.5)));
+        const scale = targetW / Math.max(1, c.sw);
+        cv.width = targetW;
+        cv.height = Math.max(1, Math.round(c.sh * scale));
+        const ctx = cv.getContext('2d');
+        ctx.drawImage(img, c.sx, c.sy, c.sw, c.sh, 0, 0, cv.width, cv.height);
+        return cv;
+      });
+    }
+
+    async function decodeFromImageElement(img) {
+      const detector = getNativeDetector();
+      if (detector) {
+        try {
+          const canvases = makeCandidateCanvases(img);
+          for (const cv of canvases) {
+            const hits = await detector.detect(cv);
+            if (hits && hits.length && hits[0].rawValue && hits[0].rawValue.trim()) {
+              return hits[0].rawValue.trim();
+            }
+          }
+        } catch (_) {}
+      }
+
+      const helper = getFileQrHelper();
+      const canvases = makeCandidateCanvases(img);
+      for (const cv of canvases) {
+        try {
+          const blob = await new Promise((res) => cv.toBlob(res, 'image/jpeg', 0.92));
+          if (!blob) continue;
+          const file = new File([blob], 'scan_crop.jpg', { type: 'image/jpeg' });
+          const text = await helper.scanFile(file, true);
+          if (text && text.trim()) return text.trim();
+        } catch (_) {}
+      }
+      throw new Error('Not decoded');
+    }
+
+    function pickSnPhoto(targetId, input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+
+      const prev = document.getElementById(`snPrev_${targetId}`);
+      const info = document.getElementById(`snInfo_${targetId}`);
+      const localUrl = URL.createObjectURL(file);
+      prev.src = localUrl;
+      prev.style.display = 'block';
+      info.textContent = `Membaca foto: ${file.name}...`;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        snLabelPhotos[targetId] = e.target.result;
+        const img = new Image();
+        img.onload = () => {
+          decodeFromImageElement(img)
+            .then((decodedText) => {
+              document.getElementById(targetId).value = decodedText;
+              refreshProgress();
+              info.textContent = `Terbaca otomatis: ${decodedText}`;
+              toast(`Terbaca dari foto: ${decodedText}`);
+            })
+            .catch(() => {
+              info.textContent = 'Foto tersimpan (barcode tidak terbaca otomatis, silakan ketik manual)';
+              toast('Barcode tidak terbaca otomatis. Foto tersimpan, silakan ketik manual.');
+            });
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function onPhoto(slot, input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1024;
+          const k = img.width > maxW ? maxW / img.width : 1;
+          const cv = document.createElement('canvas');
+          cv.width = Math.round(img.width * k);
+          cv.height = Math.round(img.height * k);
+          const ctx = cv.getContext('2d');
+          ctx.drawImage(img, 0, 0, cv.width, cv.height);
+
+          const lat = document.getElementById('lat').value.trim();
+          const lng = document.getElementById('lng').value.trim();
+          const wo = document.getElementById('woNumber').value.trim() || 'NO-WO';
+          const stamp = `${nowStr()} | ${wo}${lat && lng ? ` | ${lat}, ${lng}` : ''}`;
+
+          const bh = Math.max(24, Math.round(cv.height * 0.052));
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+          ctx.fillRect(0, cv.height - bh, cv.width, bh);
+          ctx.fillStyle = '#fff';
+          ctx.font = `600 ${Math.max(11, Math.round(bh * 0.46))}px sans-serif`;
+          ctx.fillText(stamp, 10, cv.height - Math.round(bh * 0.32));
+
+          const dataUrl = cv.toDataURL('image/jpeg', 0.7);
+          photoMap[slot] = dataUrl;
+          const prev = document.getElementById(`prev${slot}`);
+          prev.src = dataUrl;
+          prev.style.display = 'block';
+
+          const total = Object.values(photoMap).filter(Boolean).length;
+          document.getElementById('photoCount').textContent = `${total} / 4 Foto`;
+          toast(`Foto ${slot} siap.`);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    const sigPad = document.getElementById('sigPad');
+    const sigCtx = sigPad.getContext('2d');
+    let isDraw = false;
+
+    function sizeSig() {
+      const r = sigPad.getBoundingClientRect();
+      if (!r.width) return;
+      const snap = signed ? sigPad.toDataURL() : null;
+      sigPad.width = r.width;
+      sigPad.height = r.height;
+      sigCtx.lineWidth = 2.4;
+      sigCtx.lineCap = 'round';
+      sigCtx.strokeStyle = '#0f172a';
+      if (snap) {
+        const im = new Image();
+        im.onload = () => sigCtx.drawImage(im, 0, 0, sigPad.width, sigPad.height);
+        im.src = snap;
+      }
+    }
+
+    function pt(e) {
+      const r = sigPad.getBoundingClientRect();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: cx - r.left, y: cy - r.top };
+    }
+
+    sigPad.addEventListener('pointerdown', (e) => {
+      isDraw = true;
+      signed = true;
+      const p = pt(e);
+      sigCtx.beginPath();
+      sigCtx.moveTo(p.x, p.y);
+      const b = document.getElementById('sigBadge');
+      b.textContent = 'Tertandatangani';
+      b.className = 'tag tag-sky';
+    });
+
+    sigPad.addEventListener('pointermove', (e) => {
+      if (!isDraw) return;
+      const p = pt(e);
+      sigCtx.lineTo(p.x, p.y);
+      sigCtx.stroke();
+    });
+
+    ['pointerup', 'pointerleave'].forEach((ev) => sigPad.addEventListener(ev, () => { isDraw = false; }));
+
+    function clearSig() {
+      sigCtx.clearRect(0, 0, sigPad.width, sigPad.height);
+      signed = false;
+      const b = document.getElementById('sigBadge');
+      b.textContent = 'Belum Ada TTD';
+      b.className = 'tag tag-amber';
+    }
+
+    function isMobileDevice() {
+      return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+    }
+
+    function handleDecodedValue(raw) {
+      if (scanLocked) return;
+      scanLocked = true;
+      const val = String(raw || '').trim();
+      if (!val) {
+        scanLocked = false;
+        return;
+      }
+      document.getElementById(scanTarget).value = val;
+      refreshProgress();
+      toast(`Terbaca: ${val}`);
+      closeScan();
+    }
+
+    function stopStreamOnly() {
+      if (scanTimer) {
+        clearInterval(scanTimer);
+        scanTimer = null;
+      }
+      if (mediaStream) {
+        mediaStream.getTracks().forEach((tr) => {
+          try { tr.stop(); } catch (_) {}
+        });
+        mediaStream = null;
+      }
+      const vid = document.getElementById('scanVideo');
+      if (vid) {
+        vid.srcObject = null;
+      }
+    }
+
+    function startLiveDecodeLoop(sessionId) {
+      if (scanTimer) clearInterval(scanTimer);
+      const vid = document.getElementById('scanVideo');
+      const detector = getNativeDetector();
+      const helper = getFileQrHelper();
+      const snapCanvas = document.createElement('canvas');
+      const snapCtx = snapCanvas.getContext('2d');
+      let busy = false;
+
+      scanTimer = setInterval(async () => {
+        if (sessionId !== scanSession || scanLocked || busy) return;
+        if (!vid || vid.readyState < 2 || !vid.videoWidth || !vid.videoHeight) return;
+        busy = true;
+
+        try {
+          if (detector) {
+            const hits = await detector.detect(vid);
+            if (hits && hits.length && hits[0].rawValue && hits[0].rawValue.trim()) {
+              handleDecodedValue(hits[0].rawValue.trim());
+              return;
+            }
+          }
+
+          snapCanvas.width = Math.min(960, vid.videoWidth);
+          const ratio = snapCanvas.width / vid.videoWidth;
+          snapCanvas.height = Math.round(vid.videoHeight * ratio);
+          snapCtx.drawImage(vid, 0, 0, snapCanvas.width, snapCanvas.height);
+
+          const blob = await new Promise((res) => snapCanvas.toBlob(res, 'image/jpeg', 0.85));
+          if (blob && sessionId === scanSession && !scanLocked) {
+            const file = new File([blob], 'live_frame.jpg', { type: 'image/jpeg' });
+            const text = await helper.scanFile(file, false);
+            if (text && text.trim()) {
+              handleDecodedValue(text.trim());
+            }
+          }
+        } catch (_) {
+        } finally {
+          busy = false;
+        }
+      }, 450);
+    }
+
+    async function attachVideoStream(constraints, sessionId) {
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      if (sessionId !== scanSession) {
+        stream.getTracks().forEach((tr) => tr.stop());
+        return false;
+      }
+
+      mediaStream = stream;
+      const vid = document.getElementById('scanVideo');
+      vid.srcObject = stream;
+      vid.setAttribute('playsinline', '');
+      vid.setAttribute('webkit-playsinline', '');
+      vid.muted = true;
+      await vid.play().catch(() => {});
+
+      startLiveDecodeLoop(sessionId);
+      return true;
+    }
+
+    async function populateCameraList(activeDeviceId) {
+      const sel = document.getElementById('cameraSelect');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+        sel.style.display = 'none';
+        return [];
+      }
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const cams = devices.filter((d) => d.kind === 'videoinput');
+        if (!cams.length) {
+          sel.style.display = 'none';
+          return [];
+        }
+        sel.innerHTML = cams.map((c, idx) => {
+          const label = c.label || `Kamera ${idx + 1}`;
+          return `<option value="${c.deviceId}">${label}</option>`;
+        }).join('');
+        if (activeDeviceId && cams.some((c) => c.deviceId === activeDeviceId)) {
+          sel.value = activeDeviceId;
+        }
+        sel.style.display = cams.length > 1 ? 'inline-block' : 'none';
+        return cams;
+      } catch (_) {
+        sel.style.display = 'none';
+        return [];
+      }
+    }
+
+    async function switchCamera(deviceId) {
+      if (!deviceId) return;
+      const sessionId = ++scanSession;
+      const statusEl = document.getElementById('scanStatusText');
+      statusEl.textContent = 'Mengganti kamera...';
+      stopStreamOnly();
+      try {
+        const ok = await attachVideoStream({
+          video: { deviceId: { exact: deviceId } },
+          audio: false
+        }, sessionId);
+        if (ok) {
+          statusEl.textContent = 'Kamera aktif — arahkan ke barcode';
+        }
+      } catch (_) {
+        try {
+          const ok = await attachVideoStream({
+            video: { deviceId },
+            audio: false
+          }, sessionId);
+          if (ok) statusEl.textContent = 'Kamera aktif — arahkan ke barcode';
+        } catch (err) {
+          statusEl.textContent = 'Gagal membuka kamera terpilih';
+        }
+      }
+    }
+
+    async function openScan(target) {
+      scanTarget = target;
+      scanLocked = false;
+      const sessionId = ++scanSession;
+
+      const titleMap = {
+        oduSn: 'Scan SN ODU',
+        iduSn: 'Scan SN Router',
+        esimCode: 'Scan Barcode / Kode eSIM'
+      };
+      document.getElementById('scanTitle').textContent = titleMap[target] || 'Scan Barcode';
+      document.getElementById('scanModal').classList.add('open');
+
+      const statusEl = document.getElementById('scanStatusText');
+      const diagEl = document.getElementById('scanDiagLine');
+      const sel = document.getElementById('cameraSelect');
+      sel.style.display = 'none';
+      statusEl.textContent = 'Menyiapkan kamera...';
+
+      const proto = location.protocol || 'unknown';
+      const secure = Boolean(window.isSecureContext);
+      const hasMedia = Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+
+      if (!secure) {
+        statusEl.textContent = 'Kamera butuh HTTPS — gunakan Unggah Foto Barcode';
+        diagEl.textContent = `Konteks tidak aman (${proto}//${location.host || 'local'}). Browser memblokir prompt izin kamera di luar HTTPS/localhost.`;
+        return;
+      }
+
+      if (!hasMedia) {
+        statusEl.textContent = 'Kamera tidak tersedia — klik Unggah Foto Barcode';
+        diagEl.textContent = 'navigator.mediaDevices.getUserMedia tidak tersedia di browser/webview ini. Buka di Chrome/Safari atau pakai Unggah Foto Barcode.';
+        return;
+      }
+
+      stopStreamOnly();
+
+      const attempts = isMobileDevice()
+        ? [
+            { video: { facingMode: { ideal: 'environment' } }, audio: false },
+            { video: { facingMode: 'environment' }, audio: false },
+            { video: { facingMode: 'user' }, audio: false },
+            { video: true, audio: false }
+          ]
+        : [
+            { video: { facingMode: 'user' }, audio: false },
+            { video: { facingMode: 'environment' }, audio: false },
+            { video: true, audio: false }
+          ];
+
+      let started = false;
+      let lastErr = '';
+      for (const c of attempts) {
+        if (sessionId !== scanSession) return;
+        try {
+          started = await attachVideoStream(c, sessionId);
+          if (started) break;
+        } catch (err) {
+          lastErr = err && (err.name || err.message) ? `${err.name || 'Error'}: ${err.message || ''}` : 'Gagal akses kamera';
+          stopStreamOnly();
+        }
+      }
+
+      if (started && sessionId === scanSession) {
+        const track = mediaStream && mediaStream.getVideoTracks && mediaStream.getVideoTracks()[0];
+        const activeId = track && track.getSettings ? track.getSettings().deviceId : '';
+        await populateCameraList(activeId);
+        statusEl.textContent = 'Kamera aktif — arahkan ke barcode';
+        diagEl.textContent = 'Sejajarkan barcode / QR di dalam kotak sudut putih.';
+      } else if (sessionId === scanSession) {
+        statusEl.textContent = 'Kamera tidak tersedia — klik Unggah Foto Barcode';
+        diagEl.textContent = `Info: ${lastErr || 'Izin kamera tidak muncul/ditolak'} (${proto}). Cek izin situs di browser HP atau gunakan Unggah Foto Barcode.`;
+      }
+    }
+
+    function scanFileImg(input) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      document.getElementById('scanStatusText').textContent = 'Membaca gambar barcode...';
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          decodeFromImageElement(img)
+            .then((txt) => handleDecodedValue(txt))
+            .catch(() => {
+              document.getElementById('scanStatusText').textContent = 'Barcode tidak terbaca pada foto';
+              toast('Barcode tidak terbaca pada gambar.');
+            });
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(f);
+      input.value = '';
+    }
+
+    function closeScan() {
+      scanSession++;
+      document.getElementById('scanModal').classList.remove('open');
+      stopStreamOnly();
+    }
+
+    function collectData() {
+      return {
+        timestamp: nowStr(),
+        woNumber: document.getElementById('woNumber').value.trim(),
+        jobType: document.getElementById('jobType').value,
+        techName: document.getElementById('techName').value.trim(),
+        techId: document.getElementById('techId').value.trim(),
+        customer: document.getElementById('customer').value.trim(),
+        address: document.getElementById('address').value.trim(),
+        lat: document.getElementById('lat').value.trim(),
+        lng: document.getElementById('lng').value.trim(),
+        oduModel: document.getElementById('oduModel').value.trim(),
+        oduSn: document.getElementById('oduSn').value.trim(),
+        oduId: document.getElementById('oduId').value.trim(),
+        esimCode: document.getElementById('esimCode').value.trim(),
+        iduModel: document.getElementById('iduModel').value.trim(),
+        iduSn: document.getElementById('iduSn').value.trim(),
+        rsrp: document.getElementById('rsrp').value.trim(),
+        sinr: document.getElementById('sinr').value.trim(),
+        dl: document.getElementById('dl').value.trim(),
+        ul: document.getElementById('ul').value.trim(),
+        notes: document.getElementById('notes').value.trim(),
+        photos: { ...photoMap },
+        snLabelPhotos: { ...snLabelPhotos },
+        signature: signed ? sigPad.toDataURL('image/png') : ''
+      };
+    }
+
+    function copyWA() {
+      const d = collectData();
+      const msg = [
+        `*LAPORAN EVIDENCE FWA*`,
+        `WO: ${d.woNumber || '-'} (${d.jobType})`,
+        `Teknisi: ${d.techName || '-'} [${d.techId || '-'}]`,
+        `Pelanggan: ${d.customer || '-'}`,
+        `Alamat: ${d.address || '-'}`,
+        `Koordinat: ${d.lat && d.lng ? `${d.lat}, ${d.lng}` : '-'}`,
+        ``,
+        `ODU: ${d.oduModel || '-'} | SN: ${d.oduSn || '-'}`,
+        `eSIM: ${d.esimCode || '-'}`,
+        `Router: ${d.iduModel || '-'} | SN: ${d.iduSn || '-'}`,
+        `Sinyal: RSRP ${d.rsrp || '-'} / SINR ${d.sinr || '-'}`,
+        `Speed: DL ${d.dl || '-'} / UL ${d.ul || '-'}`,
+        `Catatan: ${d.notes || '-'}`
+      ].join('\n');
+
+      navigator.clipboard?.writeText(msg).then(
+        () => toast('Format pesan WA disalin.'),
+        () => toast('Gagal menyalin otomatis.')
+      );
+    }
+
+    function buildReportHTML(d) {
+      const labels = {
+        1: '1. CPE Outdoor Terpasang',
+        2: '2. Router Indoor & LED',
+        3: '3. Pelanggan Memegang Box & BAST',
+        4: '4. Foto BAST'
+      };
+
+      const photoCards = [1, 2, 3, 4]
+        .filter((n) => d.photos[n])
+        .map((n) => `
+          <div style="width:48%; display:inline-block; vertical-align:top; margin:0 1% 12px 0; border:1px solid #cbd5e1; border-radius:8px; padding:6px; background:#fff;">
+            <div style="font-size:11px; font-weight:700; color:#0f172a; margin-bottom:4px;">${labels[n]}</div>
+            <img src="${d.photos[n]}" style="width:100%; border-radius:6px; display:block;" />
+          </div>
+        `).join('');
+
+      return `
+        <div style="font-family:Arial, sans-serif; color:#0f172a; padding:8px;">
+          <div style="border-bottom:2px solid #2563eb; padding-bottom:10px; margin-bottom:12px;">
+            <h2 style="margin:0; font-size:18px; color:#0f172a;">LAPORAN FIELD EVIDENCE FWA</h2>
+            <div style="font-size:12px; color:#475569; margin-top:3px;">Waktu: ${d.timestamp}</div>
+          </div>
+
+          <table style="width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:12px;">
+            <tr><td style="padding:4px 0; width:150px; color:#475569;"><strong>No. Work Order</strong></td><td>: <strong>${d.woNumber || '-'}</strong> (${d.jobType})</td></tr>
+            <tr><td style="padding:4px 0; color:#475569;"><strong>Teknisi</strong></td><td>: ${d.techName || '-'} (${d.techId || '-'})</td></tr>
+            <tr><td style="padding:4px 0; color:#475569;"><strong>Pelanggan</strong></td><td>: ${d.customer || '-'}</td></tr>
+            <tr><td style="padding:4px 0; color:#475569;"><strong>Alamat</strong></td><td>: ${d.address || '-'}</td></tr>
+            <tr><td style="padding:4px 0; color:#475569;"><strong>Koordinat GPS</strong></td><td>: ${d.lat || '-'}, ${d.lng || '-'}</td></tr>
+          </table>
+
+          <div style="background:#f8fafd; border:1px solid #e2e8f2; border-radius:8px; padding:10px; font-size:12.5px; margin-bottom:12px;">
+            <div style="margin-bottom:4px;"><strong>CPE Outdoor (ODU):</strong> ${d.oduModel || '-'} | SN: <strong>${d.oduSn || '-'}</strong> | IMEI/MAC: ${d.oduId || '-'}</div>
+            <div style="margin-bottom:4px;"><strong>eSIM:</strong> <strong>${d.esimCode || '-'}</strong></div>
+            <div style="margin-bottom:4px;"><strong>Router Indoor (IDU):</strong> ${d.iduModel || '-'} | SN: <strong>${d.iduSn || '-'}</strong></div>
+            <div><strong>Sinyal &amp; Speedtest:</strong> RSRP ${d.rsrp || '-'} | SINR ${d.sinr || '-'} | DL ${d.dl || '-'} | UL ${d.ul || '-'}</div>
+          </div>
+
+          <div style="font-size:12.5px; margin-bottom:12px;">
+            <strong>Catatan Lapangan:</strong> ${d.notes || '-'}
+          </div>
+
+          ${photoCards ? `<div style="margin-bottom:10px;"><div style="font-size:13px; font-weight:700; margin-bottom:6px;">Dokumentasi Foto</div>${photoCards}</div>` : ''}
+
+          ${d.signature ? `
+            <div style="margin-top:10px; page-break-inside:avoid;">
+              <div style="font-size:12.5px; font-weight:700; margin-bottom:4px;">Tanda Tangan Teknisi:</div>
+              <img src="${d.signature}" style="height:75px; border:1px solid #cbd5e1; border-radius:6px; padding:4px; background:#fff;" />
+              <div style="font-size:11.5px; color:#475569; margin-top:3px;">${d.techName || ''} ${d.techId ? `(${d.techId})` : ''}</div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function getImageSize(dataUrl) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve({ width: img.width || 4, height: img.height || 3 });
+        img.onerror = reject;
+        img.src = dataUrl;
+      });
+    }
+
+    async function downloadPDF() {
+      const d = collectData();
+      const rawWo = d.woNumber || `EVIDENCE-${Date.now()}`;
+      const safeFileName = rawWo.replace(/[^a-zA-Z0-9_-]/g, '_') + '.pdf';
+
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        toast('jsPDF belum termuat. Membuka Preview Cetak...');
+        openPrint();
+        return;
+      }
+
+      toast(`Menyusun ${safeFileName}...`);
+
+      try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+        const pageW = doc.internal.pageSize.getWidth();
+        const pageH = doc.internal.pageSize.getHeight();
+        const margin = 14;
+        const usableW = pageW - margin * 2;
+        let y = 16;
+
+        function ensureSpace(neededH) {
+          if (y + neededH > pageH - margin) {
+            doc.addPage();
+            y = 16;
+          }
+        }
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(15);
+        doc.setTextColor(15, 23, 42);
+        doc.text('LAPORAN FIELD EVIDENCE FWA', margin, y);
+        y += 6;
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9.5);
+        doc.setTextColor(100, 116, 139);
+        doc.text(`Waktu: ${d.timestamp || '-'}`, margin, y);
+        y += 4;
+
+        doc.setDrawColor(37, 99, 235);
+        doc.setLineWidth(0.7);
+        doc.line(margin, y, pageW - margin, y);
+        y += 7;
+
+        doc.setFontSize(10.5);
+        doc.setTextColor(15, 23, 42);
+        const lines = [
+          `No. Work Order : ${d.woNumber || '-'} (${d.jobType || '-'})`,
+          `Teknisi        : ${d.techName || '-'} (${d.techId || '-'})`,
+          `Pelanggan      : ${d.customer || '-'}`,
+          `Alamat         : ${d.address || '-'}`,
+          `Koordinat GPS  : ${d.lat || '-'}, ${d.lng || '-'}`,
+          `CPE Outdoor    : ${d.oduModel || '-'} | SN: ${d.oduSn || '-'} | IMEI/MAC: ${d.oduId || '-'}`,
+          `eSIM           : ${d.esimCode || '-'}`,
+          `Router Indoor  : ${d.iduModel || '-'} | SN: ${d.iduSn || '-'}`,
+          `Sinyal & Speed : RSRP ${d.rsrp || '-'} | SINR ${d.sinr || '-'} | DL ${d.dl || '-'} | UL ${d.ul || '-'}`,
+          `Catatan        : ${d.notes || '-'}`
+        ];
+
+        for (const line of lines) {
+          const wrapped = doc.splitTextToSize(line, usableW);
+          ensureSpace(wrapped.length * 5 + 2);
+          doc.text(wrapped, margin, y);
+          y += wrapped.length * 5 + 1.5;
+        }
+
+        const photoLabels = {
+          1: '1. Foto CPE Outdoor Terpasang',
+          2: '2. Foto Router Indoor & LED',
+          3: '3. Foto Pelanggan Memegang Box & BAST',
+          4: '4. Foto BAST'
+        };
+
+        for (const slot of [1, 2, 3, 4]) {
+          const src = d.photos && d.photos[slot];
+          if (src && src.startsWith('data:image')) {
+            try {
+              const props = await getImageSize(src);
+              const imgW = usableW;
+              const imgH = Math.min(95, (imgW * props.height) / props.width);
+              ensureSpace(imgH + 10);
+
+              doc.setFont('helvetica', 'bold');
+              doc.setFontSize(10);
+              doc.text(photoLabels[slot], margin, y);
+              y += 4;
+
+              const fmt = src.includes('image/png') ? 'PNG' : 'JPEG';
+              doc.addImage(src, fmt, margin, y, imgW, imgH);
+              y += imgH + 6;
+            } catch (_) {}
+          }
+        }
+
+        if (d.signature && d.signature.startsWith('data:image')) {
+          try {
+            ensureSpace(38);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(10);
+            doc.text('Tanda Tangan Teknisi:', margin, y);
+            y += 3;
+            doc.addImage(d.signature, 'PNG', margin, y, 52, 24);
+            y += 28;
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9);
+            doc.text(`${d.techName || ''} ${d.techId ? `(${d.techId})` : ''}`.trim(), margin, y);
+          } catch (_) {}
+        }
+
+        doc.save(safeFileName);
+        toast(`PDF berhasil diunduh: ${safeFileName}`);
+      } catch (err) {
+        toast('Gagal membuat PDF otomatis. Membuka Preview Cetak...');
+        openPrint();
+      }
+    }
+
+    function readHist() {
+      try { return JSON.parse(localStorage.getItem(KEY_HIST) || '[]'); } catch (_) { return []; }
+    }
+
+    function syncHistBadge() {
+      document.getElementById('historyCount').textContent = readHist().length;
+    }
+
+    function saveHistory() {
+      const d = collectData();
+      if (!d.woNumber || !d.oduSn || !d.iduSn) {
+        return toast('Lengkapi No. WO, SN ODU, dan SN Router dulu.');
+      }
+      const list = readHist();
+      list.unshift({ ...d, id: Date.now() });
+      try {
+        localStorage.setItem(KEY_HIST, JSON.stringify(list.slice(0, 25)));
+        syncHistBadge();
+        toast('Tersimpan ke riwayat lokal.');
+      } catch (_) {
+        toast('Memori browser penuh. Hapus riwayat lama.');
+      }
+    }
+
+    async function sendToSheets() {
+      const d = collectData();
+      if (!d.woNumber || !d.oduSn || !d.iduSn) {
+        return toast('Lengkapi No. WO, SN ODU, dan SN Router sebelum kirim.');
+      }
+      saveHistory();
+
+      toast('Mengirim ke Google Sheets...');
+      try {
+        await fetch(WEBAPP_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            ...d,
+            customerInfo: d.customer,
+            oduImei: d.oduId,
+            dlSpeed: d.dl,
+            ulSpeed: d.ul,
+            token: SECRET_TOKEN
+          })
+        });
+        toast('Permintaan kirim terkirim ke Google Sheets.');
+      } catch (_) {
+        toast('Gagal kirim. Data tetap tersimpan di riwayat lokal.');
+      }
+    }
+
+    function openHistory() {
+      const list = readHist();
+      const box = document.getElementById('histContainer');
+      box.innerHTML = list.length
+        ? list.map((item, i) => `
+            <div class="hist-item">
+              <div>
+                <strong>${item.woNumber || 'Tanpa WO'}</strong>
+                <div style="font-size:12px; color:var(--muted);">${item.customer || '-'} • ${item.timestamp || ''}</div>
+                <div style="font-size:12px;">ODU: ${item.oduSn || '-'} | IDU: ${item.iduSn || '-'} | eSIM: ${item.esimCode || '-'}</div>
+              </div>
+              <button type="button" class="btn btn-ghost" onclick="delHist(${i})">Hapus</button>
+            </div>
+          `).join('')
+        : '<p style="font-size:13px; color:var(--muted);">Belum ada data di riwayat.</p>';
+      document.getElementById('histModal').classList.add('open');
+    }
+
+    function delHist(i) {
+      const list = readHist();
+      list.splice(i, 1);
+      localStorage.setItem(KEY_HIST, JSON.stringify(list));
+      syncHistBadge();
+      openHistory();
+    }
+
+    function closeHistory() {
+      document.getElementById('histModal').classList.remove('open');
+    }
+
+    function openPrint() {
+      const d = collectData();
+      document.getElementById('printBody').innerHTML = buildReportHTML(d);
+      document.getElementById('printModal').classList.add('open');
+    }
+
+    function closePrint() {
+      document.getElementById('printModal').classList.remove('open');
+    }
+
+    function fillDemo() {
+      document.getElementById('woNumber').value = 'WO-FWA-20261203-104';
+      document.getElementById('techName').value = 'Rizky Pratama';
+      document.getElementById('techId').value = 'T01';
+      document.getElementById('customer').value = 'Hendra Wijaya / 0812-3456-7890';
+      document.getElementById('address').value = 'Jl. Kopo Permai II Blok A12, Bandung';
+      document.getElementById('lat').value = '-6.958310';
+      document.getElementById('lng').value = '107.574190';
+      document.getElementById('oduModel').value = 'ZLT X17U';
+      document.getElementById('oduSn').value = 'X17USLR20B27';
+      document.getElementById('oduId').value = '860480089157740';
+      document.getElementById('esimCode').value = '08176633613 / 8962115356837714055';
+      document.getElementById('iduModel').value = 'ZLT W3000H PLUS';
+      document.getElementById('iduSn').value = 'W3000HPLUSSLR06F70';
+      document.getElementById('rsrp').value = '-80 dBm';
+      document.getElementById('sinr').value = '19.0 dB';
+      document.getElementById('dl').value = '162 Mbps';
+      document.getElementById('ul').value = '48 Mbps';
+      document.getElementById('notes').value = 'Terpasang rapi, LOS bersih, koneksi normal.';
+      saveTech();
+      refreshProgress();
+      refreshSignalBadge();
+      toast('Contoh data terisi.');
+    }
+
+    function resetForm() {
+      if (!confirm('Kosongkan isian saat ini? (Profil teknisi tetap tersimpan)')) return;
+      ['woNumber', 'customer', 'address', 'lat', 'lng', 'oduModel', 'oduSn', 'oduId', 'esimCode', 'iduModel', 'iduSn', 'rsrp', 'sinr', 'dl', 'ul', 'notes']
+        .forEach((id) => { document.getElementById(id).value = ''; });
+      [1, 2, 3, 4].forEach((n) => {
+        photoMap[n] = '';
+        const prev = document.getElementById(`prev${n}`);
+        prev.src = '';
+        prev.style.display = 'none';
+      });
+      ['oduSn', 'iduSn', 'esimCode'].forEach((k) => {
+        snLabelPhotos[k] = '';
+        const p = document.getElementById(`snPrev_${k}`);
+        const inf = document.getElementById(`snInfo_${k}`);
+        p.src = '';
+        p.style.display = 'none';
+        if (k === 'oduSn') inf.textContent = 'Belum ada foto label ODU';
+        else if (k === 'iduSn') inf.textContent = 'Belum ada foto label Router';
+        else inf.textContent = 'Belum ada foto label eSIM';
+      });
+      document.getElementById('photoCount').textContent = '0 / 4 Foto';
+      clearSig();
+      refreshProgress();
+      refreshSignalBadge();
+      toast('Form direset.');
+    }
+
+    window.addEventListener('resize', sizeSig);
+    window.addEventListener('DOMContentLoaded', () => {
+      nowStr();
+      setInterval(nowStr, 1000);
+      loadTech();
+      sizeSig();
+      syncHistBadge();
+      refreshProgress();
+      refreshSignalBadge();
+    });
+  </script>
+</body>
+</html>
